@@ -1,4 +1,5 @@
-﻿@using DfE.EducationProviderRegistry.Web.Mvc.Features.Search.ViewModels.Results
+﻿@using DfE.EducationProviderRegistry.Web.Mvc.Features.Search.ViewModels.Request
+@using DfE.EducationProviderRegistry.Web.Mvc.Features.Search.ViewModels.Results
 
 @model DateRangeFilterViewModel
 
@@ -6,182 +7,80 @@
     string bindingName = $"Filters[{Model.Name}].DateRange";
     string idPrefix = $"filter-{Model.Name.Replace("_", "-")}";
 
-    string fromKey = $"{bindingName}.From";
-    string toKey = $"{bindingName}.To";
-
-    string? fromError =
-        ViewData.ModelState[fromKey]?
-            .Errors
-            .FirstOrDefault()?
-            .ErrorMessage;
-
-    string? toError =
-        ViewData.ModelState[toKey]?
-            .Errors
-            .FirstOrDefault()?
-            .ErrorMessage;
-
-    string fromFormGroupClass =
-        fromError is null
-            ? "govuk-form-group"
-            : "govuk-form-group govuk-form-group--error";
-
-    string toFormGroupClass =
-        toError is null
-            ? "govuk-form-group"
-            : "govuk-form-group govuk-form-group--error";
+    (string Suffix, DateInputViewModel Value)[] ranges =
+    [
+        ("From", Model.Range.From),
+        ("To", Model.Range.To)
+    ];
 }
 
-<div class="@fromFormGroupClass">
-    <fieldset class="govuk-fieldset"
-              role="group"
-              aria-describedby="@(fromError is null ? null : $"{idPrefix}-from-error")">
+@foreach ((string suffix, DateInputViewModel value) in ranges)
+{
+    string modelStateKey = $"{bindingName}.{suffix}";
+    string idSuffix = suffix.ToLowerInvariant();
+    string errorId = $"{idPrefix}-{idSuffix}-error";
 
-        <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">
-            <span class="govuk-fieldset__heading">
-                From
-            </span>
-        </legend>
+    string? error =
+        ViewData.ModelState[modelStateKey]?
+            .Errors
+            .FirstOrDefault()?
+            .ErrorMessage;
 
-        @if (fromError is not null)
-        {
-            <p id="@($"{idPrefix}-from-error")"
-               class="govuk-error-message">
-                <span class="govuk-visually-hidden">
-                    Error:
+
+    (string Name, string? Value, int Width)[] inputs =
+    [
+        ("Day", value.Day, 2),
+        ("Month", value.Month, 2),
+        ("Year", value.Year, 4)
+    ];
+
+    <div class="@(error is null
+            ? "govuk-form-group"
+            : "govuk-form-group govuk-form-group--error")">
+        <fieldset class="govuk-fieldset"
+                  role="group"
+                  aria-describedby="@(error is null ? null : errorId)">
+
+            <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">
+                <span class="govuk-fieldset__heading">
+                    @suffix
                 </span>
-                @fromError
-            </p>
-        }
+            </legend>
 
-        <div class="govuk-date-input">
-            <div class="govuk-date-input__item">
-                <div class="govuk-form-group">
-                    <label class="govuk-label govuk-date-input__label"
-                           for="@($"{idPrefix}-from-day")">
-                        Day
-                    </label>
+            @if (error is not null)
+            {
+                <p id="@errorId"
+                   class="govuk-error-message">
+                    <span class="govuk-visually-hidden">
+                        Error:
+                    </span>
+                    @error
+                </p>
+            }
 
-                    <input id="@($"{idPrefix}-from-day")"
-                           name="@($"{bindingName}.From.Day")"
-                           type="text"
-                           inputmode="numeric"
-                           maxlength="2"
-                           value="@Model.Range.From.Day"
-                           class="govuk-input govuk-date-input__input govuk-input--width-2 @(fromError is null ? null : "govuk-input--error")" />
-                </div>
+            <div class="govuk-date-input">
+                @foreach ((string name, string? inputValue, int width) in inputs)
+                {
+                    string id = $"{idPrefix}-{idSuffix}-{name.ToLowerInvariant()}";
+
+                    <div class="govuk-date-input__item">
+                        <div class="govuk-form-group">
+                            <label class="govuk-label govuk-date-input__label"
+                                   for="@id">
+                                @name
+                            </label>
+
+                            <input id="@id"
+                                   name="@($"{bindingName}.{suffix}.{name}")"
+                                   type="text"
+                                   inputmode="numeric"
+                                   maxlength="@width"
+                                   value="@inputValue"
+                                   class="govuk-input govuk-date-input__input govuk-input--width-@width @(error is null ? null : "govuk-input--error")" />
+                        </div>
+                    </div>
+                }
             </div>
-
-            <div class="govuk-date-input__item">
-                <div class="govuk-form-group">
-                    <label class="govuk-label govuk-date-input__label"
-                           for="@($"{idPrefix}-from-month")">
-                        Month
-                    </label>
-
-                    <input id="@($"{idPrefix}-from-month")"
-                           name="@($"{bindingName}.From.Month")"
-                           type="text"
-                           inputmode="numeric"
-                           maxlength="2"
-                           value="@Model.Range.From.Month"
-                           class="govuk-input govuk-date-input__input govuk-input--width-2 @(fromError is null ? null : "govuk-input--error")" />
-                </div>
-            </div>
-
-            <div class="govuk-date-input__item">
-                <div class="govuk-form-group">
-                    <label class="govuk-label govuk-date-input__label"
-                           for="@($"{idPrefix}-from-year")">
-                        Year
-                    </label>
-
-                    <input id="@($"{idPrefix}-from-year")"
-                           name="@($"{bindingName}.From.Year")"
-                           type="text"
-                           inputmode="numeric"
-                           maxlength="4"
-                           value="@Model.Range.From.Year"
-                           class="govuk-input govuk-date-input__input govuk-input--width-4 @(fromError is null ? null : "govuk-input--error")" />
-                </div>
-            </div>
-        </div>
-    </fieldset>
-</div>
-
-<div class="@toFormGroupClass">
-    <fieldset class="govuk-fieldset"
-              role="group"
-              aria-describedby="@(toError is null ? null : $"{idPrefix}-to-error")">
-
-        <legend class="govuk-fieldset__legend govuk-fieldset__legend--s">
-            <span class="govuk-fieldset__heading">
-                To
-            </span>
-        </legend>
-
-        @if (toError is not null)
-        {
-            <p id="@($"{idPrefix}-to-error")"
-               class="govuk-error-message">
-                <span class="govuk-visually-hidden">
-                    Error:
-                </span>
-                @toError
-            </p>
-        }
-
-        <div class="govuk-date-input">
-            <div class="govuk-date-input__item">
-                <div class="govuk-form-group">
-                    <label class="govuk-label govuk-date-input__label"
-                           for="@($"{idPrefix}-to-day")">
-                        Day
-                    </label>
-
-                    <input id="@($"{idPrefix}-to-day")"
-                           name="@($"{bindingName}.To.Day")"
-                           type="text"
-                           inputmode="numeric"
-                           maxlength="2"
-                           value="@Model.Range.To.Day"
-                           class="govuk-input govuk-date-input__input govuk-input--width-2 @(toError is null ? null : "govuk-input--error")" />
-                </div>
-            </div>
-
-            <div class="govuk-date-input__item">
-                <div class="govuk-form-group">
-                    <label class="govuk-label govuk-date-input__label"
-                           for="@($"{idPrefix}-to-month")">
-                        Month
-                    </label>
-
-                    <input id="@($"{idPrefix}-to-month")"
-                           name="@($"{bindingName}.To.Month")"
-                           type="text"
-                           inputmode="numeric"
-                           maxlength="2"
-                           value="@Model.Range.To.Month"
-                           class="govuk-input govuk-date-input__input govuk-input--width-2 @(toError is null ? null : "govuk-input--error")" />
-                </div>
-            </div>
-
-            <div class="govuk-date-input__item">
-                <div class="govuk-form-group">
-                    <label class="govuk-label govuk-date-input__label"
-                           for="@($"{idPrefix}-to-year")">
-                        Year
-                    </label>
-
-                    <input id="@($"{idPrefix}-to-year")"
-                           name="@($"{bindingName}.To.Year")"
-                           type="text"
-                           inputmode="numeric"
-                           maxlength="4"
-                           value="@Model.Range.To.Year"
-                           class="govuk-input govuk-date-input__input govuk-input--width-4 @(toError is null ? null : "govuk-input--error")" />
-                </div>
-            </div>
-        </div>
-    </fieldset>
-</div>
+        </fieldset>
+    </div>
+}

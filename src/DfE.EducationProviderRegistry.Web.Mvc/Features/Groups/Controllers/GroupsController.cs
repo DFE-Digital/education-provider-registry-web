@@ -2,9 +2,10 @@
 using DfE.Core.Libraries.CrossCutting.Mapper;
 using DfE.EducationProviderRegistry.Core.Query.Groups.Application.UseCases.GetGroupByUid;
 using DfE.EducationProviderRegistry.Core.Query.Groups.Application.UseCases.GetGroupByUid.Response;
+using DfE.EducationProviderRegistry.Web.Mvc.Features.Groups.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
-namespace DfE.EducationProviderRegistry.Web.Mvc.Features.Groups;
+namespace DfE.EducationProviderRegistry.Web.Mvc.Features.Groups.Controllers;
 
 [Route("[controller]")]
 public class GroupsController : Controller

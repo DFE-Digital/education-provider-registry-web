@@ -6,7 +6,7 @@ using DfE.EducationProviderRegistry.Web.Mvc.Features.Establishments.ViewModels;
 using DfE.EducationProviderRegistry.Web.ViewComponents.Table;
 using Moq;
 
-namespace DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Features.Establishments;
+namespace DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Features.Establishments.Mappers;
 
 public sealed class EstablishmentDetailsPageViewModelMapperTests
 {

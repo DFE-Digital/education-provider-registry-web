@@ -4,7 +4,7 @@ using DfE.EducationProviderRegistry.Core.Query.Test.Database.Data.Establishments
 using DfE.EducationProviderRegistry.Web.Mvc.Features.Establishments.Mappers;
 using DfE.EducationProviderRegistry.Web.ViewComponents.Table;
 
-namespace DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Features.Establishments;
+namespace DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Features.Establishments.Mappers;
 
 public sealed class EstablishmentDetailsBasicDetailsTableMapperTests
 {

@@ -4,14 +4,15 @@ using DfE.Core.Libraries.Testing.Logger;
 using DfE.Core.Libraries.Testing.Mapper;
 using DfE.EducationProviderRegistry.Core.Query.Groups.Application.UseCases.GetGroupByUid;
 using DfE.EducationProviderRegistry.Core.Query.Groups.Application.UseCases.GetGroupByUid.Response;
-using DfE.EducationProviderRegistry.Web.Mvc.Features.Groups;
+using DfE.EducationProviderRegistry.Web.Mvc.Features.Groups.Controllers;
+using DfE.EducationProviderRegistry.Web.Mvc.Features.Groups.ViewModels;
 using DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Features.Groups.TestDoubles;
 using DfE.EducationProviderRegistry.Web.SharedTests.TestDoubles;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Logging;
 using Moq;
 
-namespace DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Features.Groups;
+namespace DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Features.Groups.Controllers;
 
 public sealed class GroupsControllerTests
 {

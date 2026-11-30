@@ -1,6 +1,6 @@
 ﻿using DfE.EducationProviderRegistry.Web.ViewComponents.Table;
 
-namespace DfE.EducationProviderRegistry.Web.Mvc.Features.Groups;
+namespace DfE.EducationProviderRegistry.Web.Mvc.Features.Groups.ViewModels;
 
 public sealed record GroupDetailsPageViewModel
 {

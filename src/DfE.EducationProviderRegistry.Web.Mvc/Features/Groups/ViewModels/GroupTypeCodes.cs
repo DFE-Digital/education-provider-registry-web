@@ -1,4 +1,4 @@
-﻿namespace DfE.EducationProviderRegistry.Web.Mvc.Features.Groups;
+﻿namespace DfE.EducationProviderRegistry.Web.Mvc.Features.Groups.ViewModels;
 
 public static class GroupTypeCodes
 {

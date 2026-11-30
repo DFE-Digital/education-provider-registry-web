@@ -10,7 +10,7 @@ using DfE.EducationProviderRegistry.Web.SharedTests.TestDoubles.Establishments;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
 
-namespace DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Features.Establishments;
+namespace DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Features.Establishments.Controllers;
 
 public sealed class EstablishmentsControllerTests
 {

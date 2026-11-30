@@ -1,7 +1,7 @@
 ﻿using System.Diagnostics.CodeAnalysis;
 using Microsoft.AspNetCore.Http;
 
-namespace DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Controllers.TestDoubles;
+namespace DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Features.Cookies.TestDoubles;
 
 public sealed class RequestCookieCollectionStub : IRequestCookieCollection
 {

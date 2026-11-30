@@ -4,13 +4,14 @@ using DfE.EducationProviderRegistry.Core.Query.Groups.Application.UseCases.GetGr
 using DfE.EducationProviderRegistry.Core.Query.Groups.Application.UseCases.GetGroupByUid.Mappers;
 using DfE.EducationProviderRegistry.Core.Query.Groups.Application.UseCases.GetGroupByUid.Response;
 using DfE.EducationProviderRegistry.Core.Query.Shared;
-using DfE.EducationProviderRegistry.Web.Mvc.Features.Groups;
+using DfE.EducationProviderRegistry.Web.Mvc.Features.Groups.Mappers;
+using DfE.EducationProviderRegistry.Web.Mvc.Features.Groups.ViewModels;
 using DfE.EducationProviderRegistry.Web.ViewComponents.SummaryList;
 using DfE.EducationProviderRegistry.Web.ViewComponents.Table;
 using Microsoft.Extensions.Time.Testing;
 using GroupReadModelTestDoubles = DfE.EducationProviderRegistry.Core.Query.Contracts.TestDoubles.GroupDetails.GroupReadModelTestDoubles;
 
-namespace DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Features.Groups;
+namespace DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Features.Groups.Mappers;
 
 public sealed class GroupDetailsPageViewModelMapperTests
 {

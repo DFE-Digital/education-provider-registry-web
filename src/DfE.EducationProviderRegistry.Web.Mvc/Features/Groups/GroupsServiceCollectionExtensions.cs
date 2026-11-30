@@ -2,6 +2,8 @@
 using DfE.EducationProviderRegistry.Core.Query.Groups;
 using DfE.EducationProviderRegistry.Core.Query.Groups.Application.UseCases.GetGroupByUid;
 using DfE.EducationProviderRegistry.Core.Query.Groups.Application.UseCases.GetGroupByUid.Response;
+using DfE.EducationProviderRegistry.Web.Mvc.Features.Groups.Mappers;
+using DfE.EducationProviderRegistry.Web.Mvc.Features.Groups.ViewModels;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.Features.Groups;
 

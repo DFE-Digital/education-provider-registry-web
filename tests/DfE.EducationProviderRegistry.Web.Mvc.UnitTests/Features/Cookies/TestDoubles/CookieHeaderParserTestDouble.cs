@@ -1,4 +1,4 @@
-﻿namespace DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Controllers.TestDoubles;
+﻿namespace DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Features.Cookies.TestDoubles;
 
 public static class CookieHeaderParserTestDouble
 {

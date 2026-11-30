@@ -1,8 +1,8 @@
 ﻿using System.Text.Json;
-using DfE.EducationProviderRegistry.Web.Mvc.ViewModels;
+using DfE.EducationProviderRegistry.Web.Mvc.Features.Cookies.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
-namespace DfE.EducationProviderRegistry.Web.Mvc.Controllers;
+namespace DfE.EducationProviderRegistry.Web.Mvc.Features.Cookies.Controllers;
 
 [Route("cookies")]
 public class CookiesController : Controller

@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
-namespace DfE.EducationProviderRegistry.Web.Mvc.Controllers;
+namespace DfE.EducationProviderRegistry.Web.Mvc.Features.Health.Controllers;
 
 public class HealthController : Controller
 {

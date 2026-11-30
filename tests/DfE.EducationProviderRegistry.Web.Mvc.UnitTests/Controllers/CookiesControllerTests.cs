@@ -1,7 +1,7 @@
 ﻿using System.Text.Json;
-using DfE.EducationProviderRegistry.Web.Mvc.Controllers;
+using DfE.EducationProviderRegistry.Web.Mvc.Features.Cookies.Controllers;
+using DfE.EducationProviderRegistry.Web.Mvc.Features.Cookies.ViewModels;
 using DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Controllers.TestDoubles;
-using DfE.EducationProviderRegistry.Web.Mvc.ViewModels;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 

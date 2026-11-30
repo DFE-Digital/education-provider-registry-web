@@ -4,7 +4,7 @@ using DfE.EducationProviderRegistry.Core.Query.Contracts.TestDoubles.Establishme
 using DfE.EducationProviderRegistry.Core.Query.Establishments.Application.Model;
 using DfE.EducationProviderRegistry.Core.Query.Establishments.Application.UseCases.GetEstablishmentByUrn;
 using DfE.EducationProviderRegistry.Core.Query.Test.Database.Data.Establishments;
-using DfE.EducationProviderRegistry.Web.Mvc.Features.Establishments;
+using DfE.EducationProviderRegistry.Web.Mvc.Features.Establishments.Controllers;
 using DfE.EducationProviderRegistry.Web.Mvc.Features.Establishments.ViewModels;
 using DfE.EducationProviderRegistry.Web.SharedTests.TestDoubles.Establishments;
 using Microsoft.AspNetCore.Mvc;

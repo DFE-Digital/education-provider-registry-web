@@ -1,4 +1,4 @@
-namespace DfE.EducationProviderRegistry.Web.Mvc.ViewModels;
+namespace DfE.EducationProviderRegistry.Web.Mvc.Features.Error.ViewModels;
 
 public class ErrorViewModel
 {

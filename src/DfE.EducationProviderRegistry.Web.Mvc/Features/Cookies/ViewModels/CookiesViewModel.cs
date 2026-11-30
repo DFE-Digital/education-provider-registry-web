@@ -1,4 +1,4 @@
-﻿namespace DfE.EducationProviderRegistry.Web.Mvc.ViewModels;
+﻿namespace DfE.EducationProviderRegistry.Web.Mvc.Features.Cookies.ViewModels;
 
 public sealed record CookiesViewModel(
     bool? Analytics = null,

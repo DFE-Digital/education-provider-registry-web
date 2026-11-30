@@ -1,8 +1,8 @@
 using System.Diagnostics;
-using DfE.EducationProviderRegistry.Web.Mvc.ViewModels;
+using DfE.EducationProviderRegistry.Web.Mvc.Features.Error.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 
-namespace DfE.EducationProviderRegistry.Web.Mvc.Controllers;
+namespace DfE.EducationProviderRegistry.Web.Mvc.Features.Home.Controllers;
 
 public class HomeController : Controller
 {
@@ -14,6 +14,9 @@ public class HomeController : Controller
     [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
     public IActionResult Error()
     {
-        return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+        return View(new ErrorViewModel
+        {
+            RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+        });
     }
 }

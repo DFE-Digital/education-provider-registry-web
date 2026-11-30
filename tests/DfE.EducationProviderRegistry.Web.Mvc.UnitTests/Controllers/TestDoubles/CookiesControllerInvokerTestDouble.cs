@@ -1,5 +1,5 @@
 ﻿using System.Reflection;
-using DfE.EducationProviderRegistry.Web.Mvc.Controllers;
+using DfE.EducationProviderRegistry.Web.Mvc.Features.Cookies.Controllers;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Controllers.TestDoubles;
 

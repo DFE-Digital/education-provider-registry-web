@@ -4,6 +4,7 @@ using DfE.EducationProviderRegistry.Core.Query.Search.Application.Models.Search;
 using DfE.EducationProviderRegistry.Core.Query.Search.Application.UseCases.Request;
 using DfE.EducationProviderRegistry.Core.Query.Search.Application.UseCases.Response;
 using DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.TestDoubles;
+using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Search.TestDoubles;
 
@@ -23,13 +24,33 @@ internal static class SearchUseCaseTestDoubles
         return (useCase, response);
     }
 
-    internal static UseCaseStub<SearchRequest, SearchResponse> StubFor(SearchAggregateResults searchResults, SearchFacets facets)
+    internal static UseCaseStub<SearchRequest, SearchResponse> StubResponse(
+        SearchAggregateResults searchResults,
+        SearchFacets facets)
     {
         SearchResponse response =
             new(searchResults, facets, searchResults.Count, []);
 
         UseCaseResponse<SearchResponse> stubbedResponse =
             UseCaseResponse<SearchResponse>.Success(response);
+
+        return new UseCaseStub<SearchRequest, SearchResponse>(stubbedResponse);
+    }
+
+    internal static UseCaseStub<SearchRequest, SearchResponse> StubFailure(IReadOnlyList<string> filters, IReadOnlyCollection<FilterValidationError> validationErrors)
+    {
+        SearchResponse failedSearchResponse =
+            new(
+                searchProviderResults: null,
+                facetedResults: null,
+                0,
+                filters,
+                validationErrors);
+
+        UseCaseResponse<SearchResponse> stubbedResponse =
+            UseCaseResponse<SearchResponse>.Failure(
+                model: failedSearchResponse,
+                error: "failure");
 
         return new UseCaseStub<SearchRequest, SearchResponse>(stubbedResponse);
     }

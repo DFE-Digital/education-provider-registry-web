@@ -1,6 +1,6 @@
 ﻿using DfE.Document.Abstractions;
 
-namespace DfE.EducationProviderRegistry.Web.PageComponents.Pages;
+namespace DfE.EducationProviderRegistry.Web.PageComponents.Pages.Search;
 
 public sealed class SearchResultsComponent
 {

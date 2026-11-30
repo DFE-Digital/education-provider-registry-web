@@ -6,7 +6,7 @@ using DfE.EducationProviderRegistry.Core.Query.Search.Application.UseCases.Reque
 using DfE.EducationProviderRegistry.Core.Query.Search.Application.UseCases.Response;
 using DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Search.TestDoubles;
 using DfE.EducationProviderRegistry.Web.PageComponents;
-using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
+using DfE.EducationProviderRegistry.Web.PageComponents.Pages.Search;
 using DfE.EducationProviderRegistry.Web.SharedTests.Features.Search;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Search;

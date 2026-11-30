@@ -8,15 +8,10 @@
                 </a>
             </span>
             <nav aria-label="Menu" class="govuk-service-navigation__wrapper">
-                <button type="button" class="govuk-service-navigation__toggle govuk-js-service-navigation-toggle" aria-controls="navigation" hidden aria-hidden="true">
+                <button type="button" class="govuk-service-navigation__toggle govuk-js-service-navigation-toggle" aria-controls="navigation" hidden>
                     Menu
                 </button>
                 <ul class="govuk-service-navigation__list" id="navigation">
-                    <li class="govuk-service-navigation__item @Html.ActiveClassForPath("/")">
-                        <a class="govuk-service-navigation__link" asp-controller="Home" asp-action="Index" aria-current="true">
-                            <strong class="govuk-service-navigation__active-fallback">Home</strong>
-                        </a>
-                    </li>
                     <li class="govuk-service-navigation__item @Html.ActiveClassForPath("/search")">
                         <a class="govuk-service-navigation__link" asp-controller="Search" asp-action="Index">
                             Search
@@ -25,6 +20,11 @@
                     <li class="govuk-service-navigation__item @Html.ActiveClassForPath("/datasets")">
                         <a class="govuk-service-navigation__link" asp-controller="Datasets" asp-action="Index">
                             Download
+                        </a>
+                    </li>
+                    <li class="govuk-service-navigation__item @Html.ActiveClassForPath("/help")">
+                        <a class="govuk-service-navigation__link" asp-controller="Help" asp-action="Index">
+                            Help
                         </a>
                     </li>
                 </ul>

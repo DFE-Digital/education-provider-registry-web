@@ -22,7 +22,7 @@ public sealed class SearchPaginationTests
     {
         // Arrange
         UseCaseStub<SearchRequest, SearchResponse> useCase =
-            SearchUseCaseTestDoubles.StubFor(
+            SearchUseCaseTestDoubles.StubResponse(
                 SearchAggregateResults.CreateEmpty(),
                 SearchFacetsTestDouble.StubEmpty());
 
@@ -57,7 +57,7 @@ public sealed class SearchPaginationTests
     {
         // Arrange
         UseCaseStub<SearchRequest, SearchResponse> useCase =
-            SearchUseCaseTestDoubles.StubFor(
+            SearchUseCaseTestDoubles.StubResponse(
                 SearchAggregateResults.CreateEmpty(),
                 SearchFacetsTestDouble.StubEmpty());
 
@@ -91,7 +91,7 @@ public sealed class SearchPaginationTests
         SearchAggregateResults searchResults = SearchAggregateResultsTestDouble.Stub(defaultPageSize);
 
         UseCaseStub<SearchRequest, SearchResponse> useCase =
-            SearchUseCaseTestDoubles.StubFor(
+            SearchUseCaseTestDoubles.StubResponse(
                 searchResults: searchResults,
                 facets: SearchFacetsTestDouble.StubEmpty());
 
@@ -128,7 +128,7 @@ public sealed class SearchPaginationTests
         SearchAggregateResults searchResults = SearchAggregateResultsTestDouble.Stub(11);
 
         IUseCase<SearchRequest, UseCaseResponse<SearchResponse>> useCase =
-            SearchUseCaseTestDoubles.StubFor(
+            SearchUseCaseTestDoubles.StubResponse(
                 searchResults,
                 SearchFacetsTestDouble.StubEmpty());
 
@@ -166,7 +166,7 @@ public sealed class SearchPaginationTests
         SearchAggregateResults searchResults = SearchAggregateResultsTestDouble.Stub(11);
 
         IUseCase<SearchRequest, UseCaseResponse<SearchResponse>> useCase =
-            SearchUseCaseTestDoubles.StubFor(
+            SearchUseCaseTestDoubles.StubResponse(
                 searchResults,
                 SearchFacetsTestDouble.StubEmpty());
 
@@ -203,7 +203,7 @@ public sealed class SearchPaginationTests
         SearchAggregateResults searchResults = SearchAggregateResultsTestDouble.Stub(30);
 
         IUseCase<SearchRequest, UseCaseResponse<SearchResponse>> useCase =
-            SearchUseCaseTestDoubles.StubFor(
+            SearchUseCaseTestDoubles.StubResponse(
                 searchResults,
                 SearchFacetsTestDouble.StubEmpty());
 

@@ -1,7 +1,7 @@
 ﻿using DfE.Document.Abstractions;
 using DfE.EducationProviderRegistry.Web.PageComponents.Commands;
 
-namespace DfE.EducationProviderRegistry.Web.PageComponents.Pages;
+namespace DfE.EducationProviderRegistry.Web.PageComponents.Pages.Search;
 
 public sealed class SearchPanelComponent
 {

@@ -4,7 +4,7 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Commands;
 using DfE.EducationProviderRegistry.Web.PageComponents.GovUk;
 using HttpMethod = System.Net.Http.HttpMethod;
 
-namespace DfE.EducationProviderRegistry.Web.PageComponents.Pages;
+namespace DfE.EducationProviderRegistry.Web.PageComponents.Pages.Search;
 
 public sealed class SearchFiltersComponent
 {

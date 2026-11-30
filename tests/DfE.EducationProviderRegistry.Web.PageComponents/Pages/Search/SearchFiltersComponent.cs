@@ -10,12 +10,15 @@ public sealed class SearchFiltersComponent
 {
     private const string FilterSectionsSelector = ".filter-section";
     private const string FilterValueLabelSelector = ".govuk-label";
+    private const string FilterErrorsSelector = ".govuk-error-message";
+
     private const string SelectedFiltersSelector = ".app-selected-filters__list li";
     private const string SelectedFilterButtonSelector = "button";
     private const string SubmitFiltersSelector = ".filter-panel [type=submit]";
 
     private readonly IQueryHandler _queryHandler;
     private readonly ICommandHandler? _commandHandler;
+    private readonly GovUkCheckboxComponent _checkboxComponent;
 
     public SearchFiltersComponent(
         IQueryHandler queryHandler,
@@ -25,6 +28,7 @@ public sealed class SearchFiltersComponent
 
         _queryHandler = queryHandler;
         _commandHandler = commandHandler;
+        _checkboxComponent = new(queryHandler, commandHandler);
     }
 
     public List<Filter> GetFilters()
@@ -39,37 +43,32 @@ public sealed class SearchFiltersComponent
                     filterElement
                         .Find(".govuk-details__summary-text")?
                         .Text
-                        .Trim()
-                    ?? string.Empty;
+                        .Trim() ?? string.Empty;
 
-                List<FilterValue> filterValues = [];
+                IReadOnlyCollection<CheckboxItem> checkboxItems =
+                    _checkboxComponent.GetItems(filterElement);
 
-                foreach (IElement valueElement in
-                    filterElement.FindAll(".govuk-checkboxes__item"))
-                {
-                    string label =
-                        valueElement
-                            .Find("label")?
-                            .Text
-                            .Trim()
-                        ?? string.Empty;
-
-                    IElement input =
-                        valueElement.Find("input")
-                        ?? throw new InvalidOperationException(
-                            "Input element not found.");
-
-                    filterValues.Add(
+                List<FilterValue> filterValues =
+                [
+                    .. checkboxItems.Select(item =>
                         new FilterValue(
-                            Label: label,
-                            Selected: input.Attribute("checked") is not null,
-                            Value: input.Attribute("value") ?? string.Empty));
-                }
+                            Label: item.Label,
+                            Selected: item.Selected,
+                            Value: item.Value))
+                ];
+
+                List<string> errors =
+                [
+                    .. filterElement
+                        .FindAll(FilterErrorsSelector)
+                        .Select(error => error.Text.Trim())
+                ];
 
                 filters.Add(
                     new Filter(
                         filterName,
-                        filterValues));
+                        filterValues,
+                        errors));
             }
 
             return filters;
@@ -304,7 +303,8 @@ public sealed class SearchFiltersComponent
 
 public sealed record Filter(
     string Name,
-    List<FilterValue> FilterValues);
+    IReadOnlyCollection<FilterValue> FilterValues,
+    List<string> Errors);
 
 public sealed record FilterValue(
     string Label,

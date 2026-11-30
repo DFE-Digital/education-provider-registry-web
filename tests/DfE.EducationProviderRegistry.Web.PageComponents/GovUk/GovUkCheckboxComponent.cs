@@ -6,33 +6,61 @@ namespace DfE.EducationProviderRegistry.Web.PageComponents.GovUk;
 public sealed class GovUkCheckboxComponent
 {
     private readonly IQueryHandler _queryHandler;
-    private readonly ICommandHandler _commandDispatcher;
+    private readonly ICommandHandler? _commandHandler;
 
-    private const string CheckboxSelector = ".govuk-checkboxes";
+    private const string CheckboxItemSelector = ".govuk-checkboxes__item";
     private const string CheckboxLabelSelector = ".govuk-checkboxes .govuk-checkboxes__label";
 
     public GovUkCheckboxComponent(
         IQueryHandler queryHandler,
-        ICommandHandler commandDispatcher)
+        ICommandHandler? commandHandler = null)
     {
         ArgumentNullException.ThrowIfNull(queryHandler);
-        ArgumentNullException.ThrowIfNull(commandDispatcher);
 
         _queryHandler = queryHandler;
-        _commandDispatcher = commandDispatcher;
+        _commandHandler = commandHandler;
     }
 
-    public IReadOnlyCollection<IElement> Find()
+    public IReadOnlyCollection<CheckboxItem> GetItems(IElement checkboxContainer)
     {
-        return _queryHandler.Handle((context) =>
-            context.FindAll(CheckboxSelector));
+        ArgumentNullException.ThrowIfNull(checkboxContainer);
+
+        return
+        [
+            .. checkboxContainer
+                .FindAll(CheckboxItemSelector)
+                .Select(item =>
+                {
+                    string label =
+                        item
+                            .Find("label")?
+                            .Text
+                            .Trim() ?? string.Empty;
+
+                    IElement input =
+                        item.Find("input") ??
+                            throw new InvalidOperationException("Input element not found.");
+
+                    return new CheckboxItem(
+                        Label: label,
+                        Selected: input.Attribute("checked") is not null,
+                        Value: input.Attribute("value") ?? string.Empty);
+                })
+        ];
     }
+
+
 
     public void Click(string text)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
 
-        _commandDispatcher.Handle<
+        if (_commandHandler is null)
+        {
+            throw new InvalidOperationException("Command handler cannot be null");
+        }
+
+        _commandHandler.Handle<
             ClickCommand,
             ClickCommandModel>(new()
             {
@@ -41,3 +69,9 @@ public sealed class GovUkCheckboxComponent
             });
     }
 }
+
+
+public sealed record CheckboxItem(
+    string Label,
+    bool Selected,
+    string Value);

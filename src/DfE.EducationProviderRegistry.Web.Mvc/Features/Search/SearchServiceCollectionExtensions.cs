@@ -21,8 +21,9 @@ internal static class SearchServiceCollectionExtensions
         // Core
         services
             .AddApplicationSearchDependencies(configuration)
-            .AddInfraSearchDependencies(configuration)
-            .AddInfraSearchFilterDependencies(configuration);
+            .AddInfraSearchDependencies(configuration);
+
+        services.AddInfraSearchFilterDependencies(configuration);
 
         // Presentation
         services

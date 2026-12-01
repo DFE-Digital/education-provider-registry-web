@@ -22,7 +22,7 @@ public class EstablishmentDetailsGovernorsTableMapper :
         foreach (GovernorModel g in dto)
         {
             builder.AddRow(
-                new TableCell { Text = g.Name.Value },
+                new TableCell { Text = "" },
                 new TableCell { Text = g.Identifier.Value ?? "" },
                 new TableCell { Text = string.Empty }
             );

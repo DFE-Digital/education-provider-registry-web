@@ -2,7 +2,7 @@
 using DfE.EducationProviderRegistry.Core.Query.Test.Database.Data.Search;
 using DfE.EducationProviderRegistry.Data.DatabaseModels.Models;
 using DfE.EducationProviderRegistry.Web.PageComponents;
-using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
+using DfE.EducationProviderRegistry.Web.PageComponents.Pages.Search;
 using DfE.EducationProviderRegistry.Web.SharedTests.Features.Search;
 using DfE.EducationProviderRegistry.Web.SharedTests.PageComponents;
 

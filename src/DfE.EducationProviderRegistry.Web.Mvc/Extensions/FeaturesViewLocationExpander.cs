@@ -22,16 +22,15 @@ public class FeatureViewLocationExpander : IViewLocationExpander
         }
 
         List<string> locations =
-    [
-        $"/Features/{controller}/Views/{{1}}/{{0}}.cshtml",
-        $"/Features/{controller}/Views/Shared/{{0}}.cshtml",
-        $"/Features/{controller}/Views/Search/Filters/{{0}}.cshtml",
-        
-        // Explicit fallback
-        "/Views/Shared/{0}.cshtml",
+        [
+            $"/Features/{controller}/Views/{{1}}/{{0}}.cshtml",
+            $"/Features/{controller}/Views/Shared/{{0}}.cshtml",
+            $"/Features/{controller}/Views/Search/Filters/{{0}}.cshtml",
+            $"/Features/{controller}/Views/{{0}}.cshtml",
+            "/Views/Shared/{0}.cshtml",  // Explicit fallback
 
-        .. viewLocations,
-    ];
+            .. viewLocations,
+        ];
 
         return locations;
     }

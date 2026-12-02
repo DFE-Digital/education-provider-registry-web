@@ -23,7 +23,7 @@
     <PackageVersion Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.8.0" />
     <PackageVersion Include="Moq" Version="4.21.0" />
     <PackageVersion Include="Selenium.Support" Version="4.51.0" />
-    <PackageVersion Include="Selenium.WebDriver" Version="4.51.0" />
+    <PackageVersion Include="Selenium.WebDriver" Version="4.54.0" />
     <PackageVersion Include="Verify.XunitV3" Version="31.20.0" />
     <PackageVersion Include="Xunit.DependencyInjection" Version="11.3.0" />
     <PackageVersion Include="Xunit.DependencyInjection.Logging" Version="11.0.0" />

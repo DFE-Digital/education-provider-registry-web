@@ -39,6 +39,20 @@ public sealed class CookieBannerComponent
 
         fields.Add(analyticsName, analyticsValue);
 
+        IElement returnUrlElement =
+            form.Find("[name='returnUrl']") ??
+                throw new InvalidOperationException("Could not find returnUrl field.");
+
+        string returnUrlName =
+            returnUrlElement.Attribute("name") ??
+                throw new InvalidOperationException("Could not find returnUrl field name.");
+
+        string returnUrlValue =
+            returnUrlElement.Attribute("value") ??
+                throw new InvalidOperationException("Could not find returnUrl field value.");
+
+        fields.Add(returnUrlName, returnUrlValue);
+
         return new HtmlForm(
             Action: new Uri(
                 form.Attribute("action") ??

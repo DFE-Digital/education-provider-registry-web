@@ -44,7 +44,7 @@ public class CookiesController : Controller
 
         if (returnUrl is not null && Url.IsLocalUrl(returnUrl))
             return LocalRedirect(returnUrl);
-        
+
 
         return RedirectToAction(nameof(Index), new { saved = true });
     }

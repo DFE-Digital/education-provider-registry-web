@@ -1,6 +1,8 @@
 ﻿@if (!Context.Request.Cookies.ContainsKey("cookies_policy"))
 {
     <form asp-controller="Cookies" asp-action="Save" method="post" novalidate>
+        <input type="hidden" name="returnUrl" value="@Context.Request.GetEncodedPathAndQuery()" />
+
         <div class="govuk-cookie-banner" data-nosnippet aria-label="Cookies on Get information about schools">
             <div class="govuk-cookie-banner__message govuk-width-container">
                 <div class="govuk-grid-row">

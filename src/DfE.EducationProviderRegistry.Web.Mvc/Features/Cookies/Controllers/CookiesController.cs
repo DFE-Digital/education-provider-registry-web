@@ -24,7 +24,7 @@ public class CookiesController : Controller
 
     [HttpPost("")]
     [ValidateAntiForgeryToken]
-    public IActionResult Save(bool? analytics)
+    public IActionResult Save(bool? analytics, [FromForm] string? returnUrl = null)
     {
         bool accepted = analytics == true;
 
@@ -41,6 +41,10 @@ public class CookiesController : Controller
         string json = JsonSerializer.Serialize(new { analytics = accepted });
 
         Response.Cookies.Append(CookieName, json, options);
+
+        if (returnUrl is not null && Url.IsLocalUrl(returnUrl))
+            return LocalRedirect(returnUrl);
+        
 
         return RedirectToAction(nameof(Index), new { saved = true });
     }

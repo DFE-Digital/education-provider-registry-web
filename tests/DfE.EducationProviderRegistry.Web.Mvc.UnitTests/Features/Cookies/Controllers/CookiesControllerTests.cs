@@ -4,6 +4,8 @@ using DfE.EducationProviderRegistry.Web.Mvc.Features.Cookies.ViewModels;
 using DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Features.Cookies.TestDoubles;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Routing;
+using Microsoft.AspNetCore.Routing;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Features.Cookies.Controllers;
 
@@ -183,14 +185,61 @@ public sealed class CookiesControllerTests
         Assert.False(result);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Save_WithLocalReturnUrl_SetsCookieAndRedirectsToOriginalPage(bool analytics)
+    {
+        const string returnUrl = "/some-page";
+        DefaultHttpContext httpContext = new();
+        CookiesController controller = CreateController(httpContext);
+
+        IActionResult result = controller.Save(analytics, returnUrl);
+
+        LocalRedirectResult redirect = Assert.IsType<LocalRedirectResult>(result);
+        Assert.Equal(returnUrl, redirect.Url);
+
+        string header = httpContext.Response.Headers.SetCookie.ToString();
+        Assert.StartsWith($"{CookieName}=", header);
+
+        string json = CookieHeaderParserTestDouble.ExtractJson(header);
+        using JsonDocument doc = JsonDocument.Parse(json);
+        Assert.Equal(analytics, doc.RootElement.GetProperty("analytics").GetBoolean());
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("https://example.com/search")]
+    [InlineData("//example.com/search")]
+    public void Save_WithoutLocalReturnUrl_RedirectsToCookiesWithConfirmation(string? returnUrl)
+    {
+        DefaultHttpContext httpContext = new();
+        CookiesController controller = CreateController(httpContext);
+
+        IActionResult result = controller.Save(
+            analytics: true,
+            returnUrl: returnUrl);
+
+        RedirectToActionResult redirect = Assert.IsType<RedirectToActionResult>(result);
+        Assert.Equal(nameof(CookiesController.Index), redirect.ActionName);
+        Assert.True(Assert.IsType<bool>(redirect.RouteValues?["saved"]));
+
+    }
+
     private static CookiesController CreateController(DefaultHttpContext httpContext)
     {
+        ControllerContext controllerContext = new()
+        {
+            HttpContext = httpContext,
+            RouteData = new(),
+            ActionDescriptor = new()
+        };
+
         return new CookiesController
         {
-            ControllerContext = new ControllerContext
-            {
-                HttpContext = httpContext
-            }
+            ControllerContext = controllerContext,
+            Url = new UrlHelper(controllerContext)
         };
     }
 }

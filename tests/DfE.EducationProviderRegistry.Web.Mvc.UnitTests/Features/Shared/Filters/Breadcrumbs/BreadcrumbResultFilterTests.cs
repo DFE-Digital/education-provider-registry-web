@@ -458,12 +458,9 @@ public sealed class BreadcrumbResultFilterTests
         BreadcrumbRouteRule rule = new()
         {
             BaseJourney =
-             [
-              new BreadcrumbPrefixItem() {
-                  Title = "Home",
-                  Url = "/"
-              }
-             ]
+            [
+                new BreadcrumbItem("Home", "/")
+            ]
         };
 
         Mock<IBreadcrumbJourneyStore> journeyStore =

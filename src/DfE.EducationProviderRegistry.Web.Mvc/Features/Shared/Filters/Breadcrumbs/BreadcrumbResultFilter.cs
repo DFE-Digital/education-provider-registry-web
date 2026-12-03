@@ -59,7 +59,10 @@ public sealed class BreadcrumbResultFilter : IAsyncResultFilter
             _journeyStore.Clear();
 
         BreadcrumbJourney journey = _journeyStore.Load();
-        if (!resetJourney && journey is not null && rule.BaseJourney.Count is 0)
+        if (!resetJourney &&
+            journey is not null &&
+            referrer is not null &&
+            rule.BaseJourney.Count is 0)
             RestoreReferrerJourney(journey, referrer);
 
 
@@ -91,7 +94,7 @@ public sealed class BreadcrumbResultFilter : IAsyncResultFilter
         }
 
         // a cached results page can refer to an earlier search whose URL is no longer in the session
-        if (!referrerUrl.StartsWith("/", StringComparison.Ordinal) &&
+        if (!referrerUrl.StartsWith("//", StringComparison.Ordinal) &&
             _routeResolver.TryResolveRule(PathString.FromUriComponent(referrer), out BreadcrumbRouteRule? referrerRule) &&
             referrerRule is { BaseJourney.Count: > 0 } &&
             !string.IsNullOrWhiteSpace(referrerRule.Title))

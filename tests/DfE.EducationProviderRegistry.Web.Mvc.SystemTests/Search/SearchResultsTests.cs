@@ -1,7 +1,7 @@
 ﻿using AngleSharp.Html.Dom;
 using DfE.Document.Abstractions;
 using DfE.Document.Anglesharp;
-using DfE.EducationProviderRegistry.Core.Query.Contracts.TestDoubles.Search.Configuration.Extensions;
+using DfE.EducationProviderRegistry.Core.Query.Contracts.TestDoubles.Search.Configuration;
 using DfE.EducationProviderRegistry.Core.Query.Test.Database.Data.Search;
 using DfE.EducationProviderRegistry.Data.DatabaseModels.Models;
 using DfE.EducationProviderRegistry.Web.PageComponents;
@@ -21,20 +21,20 @@ public sealed class SearchResultsTests : WebApplicationFactoryBaseSystemTest
 
     protected override void ConfigureApplicationConfiguration(IConfigurationBuilder configurationBuilder)
     {
-        configurationBuilder.AddSearchUseCaseConfiguration((builder) =>
-        {
-            builder
-                .WithSearchTerm(
-                    "what",
-                    (field) =>
-                        field.WithFieldName(nameof(SearchAggregate.ProviderName))
-                            .AppendContainsMatchBehaviour())
-                .WithSearchTerm(
-                    "where",
-                    (field) =>
-                        field.WithFieldName(nameof(SearchAggregate.Postcode))
-                            .AppendStartsWithMatchBehaviour());
-        });
+        SearchUseCaseConfigurationBuilder builder =
+            SearchUseCaseConfigurationBuilder.Create()
+            .WithSearchTerm(
+                "what",
+                (field) =>
+                field.WithFieldName(nameof(SearchAggregate.ProviderName))
+                    .AppendContainsMatchBehaviour())
+            .WithSearchTerm(
+                "where",
+                (field) =>
+                    field.WithFieldName(nameof(SearchAggregate.Postcode))
+                        .AppendStartsWithMatchBehaviour());
+
+        configurationBuilder.AddInMemoryCollection(builder.Build());
     }
 
     [Fact]

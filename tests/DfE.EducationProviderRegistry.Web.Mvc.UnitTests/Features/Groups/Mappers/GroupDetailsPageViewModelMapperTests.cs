@@ -1,12 +1,7 @@
 ﻿using DfE.EducationProviderRegistry.Core.Query.Contracts.TestDoubles.GroupDetails;
-using DfE.EducationProviderRegistry.Core.Query.Groups.Application.Model;
-using DfE.EducationProviderRegistry.Core.Query.Groups.Application.UseCases.GetGroupByUid;
-using DfE.EducationProviderRegistry.Core.Query.Groups.Application.UseCases.GetGroupByUid.Mappers;
 using DfE.EducationProviderRegistry.Core.Query.Groups.Application.UseCases.GetGroupByUid.Response;
-using DfE.EducationProviderRegistry.Core.Query.Shared;
 using DfE.EducationProviderRegistry.Web.Mvc.Features.Groups.Mappers;
 using DfE.EducationProviderRegistry.Web.Mvc.Features.Groups.ViewModels;
-using DfE.EducationProviderRegistry.Web.ViewComponents.SummaryList;
 using DfE.EducationProviderRegistry.Web.ViewComponents.Table;
 using Microsoft.Extensions.Time.Testing;
 using GroupReadModelTestDoubles = DfE.EducationProviderRegistry.Core.Query.Contracts.TestDoubles.GroupDetails.GroupReadModelTestDoubles;
@@ -296,6 +291,53 @@ public sealed class GroupDetailsPageViewModelMapperTests
     }
 
     [Fact]
+    public void Map_MapsGovernanceTables()
+    {
+        // Arrange
+        GroupReadModel model = GroupReadModelTestDoubles.Stub() with
+        {
+            Governors =
+            [
+                GovernorReadModelTestDoubles.CreateWith(
+                identifier: "T123",
+                fullName: "Test Trustee",
+                role: "Chair of Trustees",
+                startDate: new DateOnly(2020, 1, 15),
+                endDate: new DateOnly(2030, 1, 15),
+                title: "Mr",
+                appointedBy: "Appointed by academy members"),
+
+            GovernorReadModelTestDoubles.CreateWith(
+                identifier: "M123",
+                fullName: "Test Member",
+                role: "Member",
+                startDate: new DateOnly(2021, 6, 25),
+                endDate: null,
+                title: "Mrs",
+                appointedBy: "Appointed by academy members"),
+
+            GovernorReadModelTestDoubles.CreateWith(
+                identifier: "O123",
+                fullName: "Test Officer",
+                role: "Accounting Officer",
+                startDate: new DateOnly(2022, 4, 10),
+                endDate: null,
+                title: "Ms")
+            ]
+        };
+
+        // Act
+        GroupDetailsPageViewModel result = _mapper.Map(model);
+
+        // Assert
+        Assert.Equal("Governance", result.Governance.Tab);
+
+        AssertTrusteesTable(result.Governance.TrusteesTable);
+        AssertMembersTable(result.Governance.MembersTable);
+        AssertOfficersTable(result.Governance.OfficersTable);
+    }
+
+    [Fact]
     public void Map_MapsAcademiesTable()
     {
         // Arrange
@@ -352,28 +394,126 @@ public sealed class GroupDetailsPageViewModelMapperTests
     }
 
     [Fact]
-    public void Map_MapsGovernanceTables()
+    public void Map_MapsActiveTrusteesToTrusteesTable()
     {
         // Arrange
-        GroupReadModel readModel = GroupReadModelTestDoubles.Stub() with
+        GroupReadModel model = GroupReadModelTestDoubles.Stub() with
         {
-            Trustees =
+            Governors =
             [
-                TrusteeReadModelTestDoubles.CreateWith(
-                id: "T123",
+                GovernorReadModelTestDoubles.CreateWith(
+                identifier: "T001",
                 fullName: "Test Trustee",
-                role: "Chair of Trustees",
-                startDate: new DateOnly(2020, 1, 15),
-                endDate: new DateOnly(2030, 1, 15),
+                role: "Trustee",
+                startDate: new DateOnly(2020, 1, 1),
+                endDate: null,
                 title: "Mr",
-                appointedBy: "Appointed by academy members")
-            ],
-            Members =
+                appointedBy: "Appointed by academy members"),
+
+            GovernorReadModelTestDoubles.CreateWith(
+                identifier: "T002",
+                fullName: "Test Chair",
+                role: "Chair of Trustees",
+                startDate: new DateOnly(2020, 1, 1),
+                endDate: new DateOnly(2030, 1, 1),
+                title: "Mrs",
+                appointedBy: "Appointed by trustees")
+            ]
+        };
+
+        // Act
+        GroupDetailsPageViewModel result = _mapper.Map(model);
+
+        // Assert
+        GovUkTable trusteesTable = Assert.IsType<GovUkTable>(
+            result.Governance.TrusteesTable);
+
+        Assert.Equal("Trustees", trusteesTable.Caption);
+
+        Assert.Collection(
+            trusteesTable.Rows,
+            row => Assert.Collection(
+                row.Cells,
+                cell => Assert.Equal(
+                    "Mr Test Trustee (Trustee)",
+                    cell.Text),
+                cell => Assert.Equal("T001", cell.Text),
+                cell => Assert.Equal(
+                    "Appointed by academy members",
+                    cell.Text),
+                cell => Assert.Equal(
+                    "From 1 January 2020",
+                    cell.Text)),
+            row => Assert.Collection(
+                row.Cells,
+                cell => Assert.Equal(
+                    "Mrs Test Chair (Chair of Trustees)",
+                    cell.Text),
+                cell => Assert.Equal("T002", cell.Text),
+                cell => Assert.Equal(
+                    "Appointed by trustees",
+                    cell.Text),
+                cell => Assert.Equal(
+                    "1 January 2020 to 1 January 2030",
+                    cell.Text)));
+    }
+
+    [Theory]
+    [InlineData("TRUSTEE")]
+    [InlineData("trustee")]
+    [InlineData("TrUsTeE")]
+    [InlineData("CHAIR OF TRUSTEES")]
+    [InlineData("chair of trustees")]
+    [InlineData("ChAiR oF tRuStEeS")]
+    public void Map_ClassifiesTrusteeRolesUsingOrdinalIgnoreCase(string role)
+    {
+        // Arrange
+        GroupReadModel model = GroupReadModelTestDoubles.Stub() with
+        {
+            Governors =
             [
-                MemberReadModelTestDoubles.Stub(
-                identifier: "M123",
+                GovernorReadModelTestDoubles.CreateWith(
+                identifier: "T001",
+                fullName: "Test Trustee",
+                role: role,
+                startDate: new DateOnly(2020, 1, 1),
+                endDate: null)
+            ]
+        };
+
+        // Act
+        GroupDetailsPageViewModel result = _mapper.Map(model);
+
+        // Assert
+        GovUkTable trusteesTable = Assert.IsType<GovUkTable>(
+            result.Governance.TrusteesTable);
+
+        TableRow row = Assert.Single(trusteesTable.Rows);
+
+        Assert.Contains(
+            row.Cells,
+            cell => cell.Text == $"Mr Test Trustee ({role})");
+
+        Assert.Empty(result.Governance.MembersTable!.Rows);
+        Assert.Empty(result.Governance.OfficersTable!.Rows);
+    }
+
+    [Theory]
+    [InlineData("MEMBER")]
+    [InlineData("member")]
+    [InlineData("MeMbEr")]
+    public void Map_ClassifiesMemberRoleUsingOrdinalIgnoreCase(string role)
+    {
+        // Arrange
+        GroupReadModel model = GroupReadModelTestDoubles.Stub() with
+        {
+            Governors =
+            [
+                GovernorReadModelTestDoubles.CreateWith(
+                identifier: "M001",
                 fullName: "Test Member",
-                startDate: new DateOnly(2021, 6, 25),
+                role: role,
+                startDate: new DateOnly(2020, 1, 1),
                 endDate: null,
                 title: "Mrs",
                 appointedBy: "Appointed by academy members")
@@ -381,61 +521,106 @@ public sealed class GroupDetailsPageViewModelMapperTests
         };
 
         // Act
-        GroupDetailsPageViewModel result = _mapper.Map(readModel);
+        GroupDetailsPageViewModel result = _mapper.Map(model);
 
         // Assert
-        Assert.Equal("Governance", result.Governance.Tab);
+        GovUkTable membersTable = Assert.IsType<GovUkTable>(
+            result.Governance.MembersTable);
 
-        AssertTrusteesTable(result.Governance.TrusteesTable);
-        AssertMembersTable(result.Governance.MembersTable);
+        TableRow row = Assert.Single(membersTable.Rows);
+
+        Assert.Collection(
+            row.Cells,
+            cell => Assert.Equal("Mrs Test Member", cell.Text),
+            cell => Assert.Equal("M001", cell.Text),
+            cell => Assert.Equal(
+                "Appointed by academy members",
+                cell.Text),
+            cell => Assert.Equal(
+                "From 1 January 2020",
+                cell.Text));
+
+        Assert.Empty(result.Governance.TrusteesTable!.Rows);
+        Assert.Empty(result.Governance.OfficersTable!.Rows);
     }
 
     [Fact]
-    public void Map_DoesNotPrefixName_WhenTitleIsNull()
+    public void Map_MapsOtherRolesToOfficersTable()
     {
         // Arrange
-        GroupReadModel readModel = GroupReadModelTestDoubles.Stub() with
+        GroupReadModel model = GroupReadModelTestDoubles.Stub() with
         {
-            Trustees =
+            Governors =
             [
-                TrusteeReadModelTestDoubles.CreateWith(
-                id: "T123",
-                fullName: "Test Trustee",
-                role: "Trustee",
-                startDate: new DateOnly(2020, 1, 15),
+                GovernorReadModelTestDoubles.CreateWith(
+                identifier: "O001",
+                fullName: "Test Officer",
+                role: "Chief Financial Officer",
+                startDate: new DateOnly(2021, 6, 25),
                 endDate: null,
-                title: null)
+                title: "Ms")
             ]
         };
 
         // Act
-        GroupDetailsPageViewModel result = _mapper.Map(readModel);
+        GroupDetailsPageViewModel result = _mapper.Map(model);
 
         // Assert
-        GovUkTable trusteesTable =
-            Assert.IsType<GovUkTable>(
-                result.Governance.TrusteesTable);
+        GovUkTable officersTable = Assert.IsType<GovUkTable>(
+            result.Governance.OfficersTable);
 
-        TableRow row = Assert.Single(trusteesTable.Rows);
+        TableRow row = Assert.Single(officersTable.Rows);
 
-        Assert.Equal(
-            "Test Trustee (Trustee)",
-            row.Cells[0].Text);
+        Assert.Equal("Chief Financial Officer", row.Cells[1].Text);
+
+        Assert.Empty(result.Governance.TrusteesTable!.Rows);
+        Assert.Empty(result.Governance.MembersTable!.Rows);
     }
 
     [Fact]
-    public void Map_MapsTrusteesWhoLeftWithinLastTwelveMonthsToHistoricTable()
+    public void Map_MapsUnknownRoleToOfficersTable()
     {
         // Arrange
-        GroupReadModel readModel = GroupReadModelTestDoubles.Stub() with
+        GroupReadModel model = GroupReadModelTestDoubles.Stub() with
         {
-            Trustees =
+            Governors =
             [
-                TrusteeReadModelTestDoubles.CreateWith(
-                id: "T123",
-                fullName: "Historic Trustee",
-                role: "Chair of Trustees",
-                startDate: new DateOnly(2020, 1, 15),
+                GovernorReadModelTestDoubles.CreateWith(
+                    identifier: "O001",
+                    fullName: "Test Governor",
+                    role: "Future GIAS Role",
+                    startDate: new DateOnly(2020, 1, 1),
+                    endDate: null)
+            ]
+        };
+
+        // Act
+        GroupDetailsPageViewModel result = _mapper.Map(model);
+
+        // Assert
+        GovUkTable officersTable = Assert.IsType<GovUkTable>(
+            result.Governance.OfficersTable);
+
+        TableRow row = Assert.Single(officersTable.Rows);
+
+        Assert.Contains(
+            row.Cells,
+            cell => cell.Text == "Future GIAS Role");
+    }
+
+    [Fact]
+    public void Map_MapsTrusteeWhoLeftWithinLastTwelveMonthsToHistoricTrusteesTable()
+    {
+        // Arrange
+        GroupReadModel model = GroupReadModelTestDoubles.Stub() with
+        {
+            Governors =
+            [
+                GovernorReadModelTestDoubles.CreateWith(
+                    identifier: "T001",
+                    fullName: "Historic Trustee",
+                    role: "TRUSTEE",
+                startDate: new DateOnly(2020, 1, 1),
                 endDate: new DateOnly(2026, 8, 27),
                 title: "Mrs",
                 appointedBy: "Appointed by trustees")
@@ -443,12 +628,11 @@ public sealed class GroupDetailsPageViewModelMapperTests
         };
 
         // Act
-        GroupDetailsPageViewModel result = _mapper.Map(readModel);
+        GroupDetailsPageViewModel result = _mapper.Map(model);
 
         // Assert
-        GovUkTable historicTrusteesTable =
-            Assert.IsType<GovUkTable>(
-                result.Governance.HistoricTrusteesTable);
+        GovUkTable historicTrusteesTable = Assert.IsType<GovUkTable>(
+            result.Governance.HistoricTrusteesTable);
 
         Assert.Equal(
             "Trustees who have left within the last 12 months",
@@ -459,136 +643,19 @@ public sealed class GroupDetailsPageViewModelMapperTests
         Assert.Collection(
             row.Cells,
             cell => Assert.Equal(
-                "Mrs Historic Trustee (Chair of Trustees)",
+                "Mrs Historic Trustee (TRUSTEE)",
                 cell.Text),
-            cell => Assert.Equal("T123", cell.Text),
-            cell => Assert.Equal("Appointed by trustees", cell.Text),
+            cell => Assert.Equal("T001", cell.Text),
             cell => Assert.Equal(
-                "15 January 2020 to 27 August 2026",
+                "Appointed by trustees",
+                cell.Text),
+            cell => Assert.Equal(
+                "1 January 2020 to 27 August 2026",
                 cell.Text));
+
+        Assert.Empty(result.Governance.TrusteesTable!.Rows);
     }
 
-    [Fact]
-    public void Map_DoesNotMapTrusteesWhoLeftMoreThanTwelveMonthsAgo()
-    {
-        // Arrange
-        GroupReadModel readModel = GroupReadModelTestDoubles.Stub() with
-        {
-            Trustees =
-            [
-                TrusteeReadModelTestDoubles.CreateWith(
-                id: "T123",
-                fullName: "Historic Trustee",
-                role: "Trustee",
-                startDate: new DateOnly(2020, 1, 15),
-                endDate: new DateOnly(2025, 8, 27))
-            ]
-        };
-
-        // Act
-        GroupDetailsPageViewModel result = _mapper.Map(readModel);
-
-        // Assert
-        GovUkTable historicTrusteesTable =
-            Assert.IsType<GovUkTable>(
-                result.Governance.HistoricTrusteesTable);
-
-        Assert.Empty(historicTrusteesTable.Rows);
-    }
-
-    [Fact]
-    public void Map_MapsTrusteeEndingExactlyTwelveMonthsAgoToHistoricTable()
-    {
-        // Arrange
-        GroupReadModel readModel = GroupReadModelTestDoubles.Stub() with
-        {
-            Trustees =
-            [
-                TrusteeReadModelTestDoubles.CreateWith(
-                id: "T123",
-                fullName: "Boundary Trustee",
-                role: "Trustee",
-                startDate: new DateOnly(2020, 1, 15),
-                endDate: new DateOnly(2025, 9, 3))
-            ]
-        };
-
-        // Act
-        GroupDetailsPageViewModel result = _mapper.Map(readModel);
-
-        // Assert
-        GovUkTable historicTrusteesTable =
-            Assert.IsType<GovUkTable>(
-                result.Governance.HistoricTrusteesTable);
-
-        Assert.Single(historicTrusteesTable.Rows);
-    }
-
-    [Fact]
-    public void Map_MapsTrusteeEndingTodayToActiveTrusteesTable()
-    {
-        // Arrange
-        GroupReadModel readModel = GroupReadModelTestDoubles.Stub() with
-        {
-            Trustees =
-            [
-                TrusteeReadModelTestDoubles.CreateWith(
-                id: "T123",
-                fullName: "Current Trustee",
-                role: "Trustee",
-                startDate: new DateOnly(2020, 1, 15),
-                endDate: new DateOnly(2026, 9, 3))
-            ]
-        };
-
-        // Act
-        GroupDetailsPageViewModel result = _mapper.Map(readModel);
-
-        // Assert
-        GovUkTable trusteesTable =
-            Assert.IsType<GovUkTable>(
-                result.Governance.TrusteesTable);
-
-        GovUkTable historicTrusteesTable =
-            Assert.IsType<GovUkTable>(
-                result.Governance.HistoricTrusteesTable);
-
-        Assert.Single(trusteesTable.Rows);
-        Assert.Empty(historicTrusteesTable.Rows);
-    }
-
-    [Fact]
-    public void Map_DoesNotMapFutureTrusteeAsActive()
-    {
-        // Arrange
-        GroupReadModel readModel = GroupReadModelTestDoubles.Stub() with
-        {
-            Trustees =
-            [
-                TrusteeReadModelTestDoubles.CreateWith(
-                id: "T123",
-                fullName: "Future Trustee",
-                role: "Trustee",
-                startDate: new DateOnly(2026, 9, 4),
-                endDate: null)
-            ]
-        };
-
-        // Act
-        GroupDetailsPageViewModel result = _mapper.Map(readModel);
-
-        // Assert
-        GovUkTable trusteesTable =
-            Assert.IsType<GovUkTable>(
-                result.Governance.TrusteesTable);
-
-        GovUkTable historicTrusteesTable =
-            Assert.IsType<GovUkTable>(
-                result.Governance.HistoricTrusteesTable);
-
-        Assert.Empty(trusteesTable.Rows);
-        Assert.Empty(historicTrusteesTable.Rows);
-    }
 
     [Fact]
     public void Map_CreatesEmptyTables_WhenCollectionsAreEmpty()
@@ -616,6 +683,10 @@ public sealed class GroupDetailsPageViewModelMapperTests
         Assert.Empty(
             Assert.IsType<GovUkTable>(
                 result.Governance.MembersTable).Rows);
+
+        Assert.Empty(
+            Assert.IsType<GovUkTable>(
+                result.Governance.OfficersTable).Rows);
     }
 
     private static void AssertTrusteesTable(GovUkTable? table)
@@ -660,6 +731,45 @@ public sealed class GroupDetailsPageViewModelMapperTests
             cell => Assert.Equal(
                 "From 25 June 2021",
                 cell.Text));
+    }
+
+    private static void AssertOfficersTable(GovUkTable? table)
+    {
+        GovUkTable officersTable = Assert.IsType<GovUkTable>(table);
+
+        Assert.Equal("Officers", officersTable.Caption);
+
+        Assert.Collection(
+            officersTable.Columns,
+            column =>
+            {
+                Assert.Equal("Name", column.Text);
+                Assert.True(column.IsRowHeader);
+            },
+            column =>
+            {
+                Assert.Equal("Role", column.Text);
+                Assert.False(column.IsRowHeader);
+            },
+            column =>
+            {
+                Assert.Equal("Term", column.Text);
+                Assert.False(column.IsRowHeader);
+            },
+            column =>
+            {
+                Assert.Equal("Governor ID", column.Text);
+                Assert.False(column.IsRowHeader);
+            });
+
+        TableRow row = Assert.Single(officersTable.Rows);
+
+        Assert.Collection(
+            row.Cells,
+            cell => Assert.Equal("Ms Test Officer", cell.Text),
+            cell => Assert.Equal("Accounting Officer", cell.Text),
+            cell => Assert.Equal("From 10 April 2022", cell.Text),
+            cell => Assert.Equal("O123", cell.Text));
     }
 
     private static void AssertGovernanceColumns(

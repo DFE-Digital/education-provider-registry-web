@@ -169,40 +169,64 @@ internal sealed class GroupDetailsPageViewModelMapper : IMapper<GroupReadModel, 
         };
     }
 
-
     private GroupDetailsGovernanceTabViewModel CreateGovernance(GroupReadModel model)
     {
-
         DateOnly today = DateOnly.FromDateTime(_timeProvider.GetUtcNow().DateTime);
-
         DateOnly twelveMonthsAgo = today.AddYears(-1);
 
-        IReadOnlyCollection<TrusteeReadModel> activeTrustees = model.Trustees
-            .Where(trustee =>
-                trustee.StartDate <= today &&
-                    (!trustee.EndDate.HasValue || trustee.EndDate.Value >= today))
+        IReadOnlyCollection<GovernorReadModel> activeGovernors = model.Governors
+            .Where(governor =>
+                governor.StartDate <= today &&
+                (!governor.EndDate.HasValue || governor.EndDate.Value >= today))
             .ToArray();
 
-        IReadOnlyCollection<TrusteeReadModel> historicTrustees = model.Trustees
-            .Where(trustee =>
-                trustee.EndDate.HasValue &&
-                    trustee.EndDate.Value < today &&
-                        trustee.EndDate.Value >= twelveMonthsAgo)
+        IReadOnlyCollection<GovernorReadModel> historicTrustees = model.Governors
+            .Where(IsTrustee)
+            .Where(governor =>
+                governor.EndDate.HasValue &&
+                governor.EndDate.Value < today &&
+                governor.EndDate.Value >= twelveMonthsAgo)
             .ToArray();
+
+        IReadOnlyCollection<GovernorReadModel> trustees = activeGovernors.Where(IsTrustee).ToArray();
+
+        IReadOnlyCollection<GovernorReadModel> members = activeGovernors.Where(IsMember).ToArray();
+
+        IReadOnlyCollection<GovernorReadModel> officers = activeGovernors.Where(governor => !IsTrustee(governor) && !IsMember(governor)).ToArray();
 
         return new()
         {
             Tab = "Governance",
-            TrusteesTable = CreateTrusteesTable(activeTrustees, caption: "Trustees"),
-            HistoricTrusteesTable = CreateTrusteesTable(historicTrustees, caption: "Trustees who have left within the last 12 months"),
-            MembersTable = CreateMembersTable(model.Members)
+            OfficersTable = CreateOfficersTable(officers),
+            TrusteesTable = CreateGovernorsTable(
+                trustees,
+                caption: "Trustees",
+                includeRoleInName: true),
+            HistoricTrusteesTable = CreateGovernorsTable(
+                historicTrustees,
+                caption: "Trustees who have left within the last 12 months",
+                includeRoleInName: true),
+            MembersTable = CreateGovernorsTable(
+                members,
+                caption: "Members")
         };
     }
 
+    private static bool IsTrustee(GovernorReadModel governor)
+    {
+        return governor.Role.Equals("Trustee", StringComparison.OrdinalIgnoreCase) ||
+                governor.Role.Equals("Chair of Trustees", StringComparison.OrdinalIgnoreCase);
+    }
 
-    private static GovUkTable CreateTrusteesTable(
-        IEnumerable<TrusteeReadModel> trustees,
-        string caption)
+    private static bool IsMember(GovernorReadModel governor)
+    {
+        return governor.Role.Equals("Member", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static GovUkTable CreateGovernorsTable(
+        IEnumerable<GovernorReadModel> governors,
+        string caption,
+        bool includeRoleInName = false)
     {
         TableColumn[] columns =
         [
@@ -214,9 +238,11 @@ internal sealed class GroupDetailsPageViewModelMapper : IMapper<GroupReadModel, 
 
         List<TableRow> rows = [];
 
-        foreach (TrusteeReadModel trustee in trustees)
+        foreach (GovernorReadModel governor in governors)
         {
-            string name = FormatName(trustee.Title, trustee.FullName);
+            string name = FormatName(
+                governor.Title,
+                governor.FullName);
 
             rows.Add(
                 new TableRow
@@ -225,43 +251,47 @@ internal sealed class GroupDetailsPageViewModelMapper : IMapper<GroupReadModel, 
                     [
                         new()
                     {
-                        Text = string.IsNullOrWhiteSpace(trustee.Role)
-                            ? name
-                            : $"{name} ({trustee.Role})"
+                        Text = includeRoleInName
+                            ? $"{name} ({governor.Role})"
+                            : name
                     },
                     new()
                     {
-                        Text = trustee.Id
+                        Text = governor.Identifier
                     },
                     new()
                     {
-                        Text = trustee.AppointedBy
+                        Text = governor.AppointedBy
                     },
                     new()
                     {
-                        Text = FormatTerm(trustee.StartDate, trustee.EndDate)
+                        Text = FormatTerm(
+                            governor.StartDate,
+                            governor.EndDate)
                     }
                     ]
                 });
         }
 
-        return new(columns, rows, caption: caption);
+        return new(
+            columns,
+            rows,
+            caption: caption);
     }
 
-    private static GovUkTable CreateMembersTable(
-        IEnumerable<MemberReadModel> members)
+    private static GovUkTable CreateOfficersTable(IEnumerable<GovernorReadModel> officers)
     {
         TableColumn[] columns =
         [
-            new() { Text = "Name and role", IsRowHeader = true },
-            new() { Text = "Governor ID" },
-            new() { Text = "Appointed by" },
-            new() { Text = "Term" }
+            new() { Text = "Name", IsRowHeader = true },
+            new() { Text = "Role" },
+            new() { Text = "Term" },
+            new() { Text = "Governor ID" }
         ];
 
         List<TableRow> rows = [];
 
-        foreach (MemberReadModel member in members)
+        foreach (GovernorReadModel officer in officers)
         {
             rows.Add(
                 new TableRow
@@ -269,38 +299,48 @@ internal sealed class GroupDetailsPageViewModelMapper : IMapper<GroupReadModel, 
                     Cells =
                     [
                         new()
-                    {
-                        Text = FormatName(member.Title, member.FullName)
-                    },
-                    new()
-                    {
-                        Text = member.Identifier
-                    },
-                    new()
-                    {
-                        Text = member.AppointedBy
-                    },
-                    new()
-                    {
-                        Text = FormatTerm(member.StartDate, member.EndDate)
-                    }
+                        {
+                            Text = FormatName(officer.Title, officer.FullName)
+                        },
+                        new()
+                        {
+                            Text = officer.Role
+                        },
+                        new()
+                        {
+                            Text = FormatTerm(
+                                officer.StartDate,
+                                officer.EndDate)
+                        },
+                        new()
+                        {
+                            Text = officer.Identifier
+                        }
                     ]
                 });
         }
 
-        return new(columns, rows, caption: "Members");
+        return new(
+            columns,
+            rows,
+            caption: "Officers");
     }
 
-    private static string FormatName(string? title, string fullName)
+    private static string FormatName(
+        string? title,
+        string fullName)
     {
         return string.IsNullOrWhiteSpace(title)
             ? fullName
             : $"{title} {fullName}";
     }
 
-    private static string FormatTerm(DateOnly startDate, DateOnly? endDate)
+    private static string FormatTerm(
+        DateOnly startDate,
+        DateOnly? endDate)
     {
-        string formattedStartDate = startDate.ToString("d MMMM yyyy");
+        string formattedStartDate =
+            startDate.ToString("d MMMM yyyy");
 
         return endDate.HasValue
             ? $"{formattedStartDate} to {endDate.Value.ToString("d MMMM yyyy")}"

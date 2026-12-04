@@ -337,6 +337,54 @@ public sealed class GroupDetailsPageViewModelMapperTests
         AssertOfficersTable(result.Governance.OfficersTable);
     }
 
+    [Theory]
+    [InlineData(2026, 9, 2, null, null, null)]
+    [InlineData(2026, 9, 2, 2026, 9, 4)]
+    [InlineData(2026, 9, 3, null, null, null)]
+    [InlineData(2026, 9, 3, 2026, 9, 4)]
+    public void Map_MapsGovernor_WhenGovernorIsActive(
+    int startYear,
+    int startMonth,
+    int startDay,
+    int? endYear,
+    int? endMonth,
+    int? endDay)
+    {
+        // Arrange
+        DateOnly startDate = new(
+            startYear,
+            startMonth,
+            startDay);
+
+        DateOnly? endDate =
+            endYear.HasValue
+                ? new DateOnly(
+                    endYear.Value,
+                    endMonth!.Value,
+                    endDay!.Value)
+                : null;
+
+        GroupReadModel model = GroupReadModelTestDoubles.Stub() with
+        {
+            Governors =
+            [
+                GovernorReadModelTestDoubles.CreateWith(
+                identifier: "T001",
+                fullName: "Test Trustee",
+                role: "Trustee",
+                startDate: startDate,
+                endDate: endDate)
+            ]
+        };
+
+        // Act
+        GroupDetailsPageViewModel result = _mapper.Map(model);
+
+        // Assert
+        Assert.Single(result.Governance.TrusteesTable!.Rows);
+    }
+
+
     [Fact]
     public void Map_MapsAcademiesTable()
     {

@@ -1,4 +1,5 @@
 using DfE.Core.Libraries.CleanArchitecture.Application;
+using DfE.Core.Libraries.QueryEngine.Predicate.Orchestration.Configured.Options;
 using DfE.EducationProviderRegistry.Core.Query.Download.Search.Application.Infrastructure;
 using DfE.EducationProviderRegistry.Core.Query.Download.Search.Application.UseCases;
 using DfE.EducationProviderRegistry.Core.Query.Download.Search.Application.UseCases.Request;
@@ -9,7 +10,6 @@ using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.Do
 using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.DownloadServiceNew.CsvExporter;
 using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.DownloadServiceNew.DownloadQueue;
 using DfE.EducationProviderRegistry.Data.DatabaseModels.Context;
-using DfE.EducationProviderRegistry.Data.DatabaseModels.Models;
 using DfE.EducationProviderRegistry.Web.Mvc.Extensions;
 using DfE.EducationProviderRegistry.Web.Mvc.Features.Download;
 using DfE.EducationProviderRegistry.Web.Mvc.Features.Download.Datasets.Views;
@@ -105,14 +105,6 @@ builder.Services.AddScoped<
 builder.Services.TryAddScoped<DbContext>(provider =>
     provider.GetRequiredService<EducationProviderRegistryDbContext>());
 
-// 2. Configuration bindings for SearchConfiguration and ExportProfiles
-//builder.Services.Configure<SearchConfiguration>(
-//    configuration.GetSection("SearchConfiguration"));
-//builder.Services.Configure<Dictionary<string, ExportProfile>>(
-//    configuration.GetSection("ExportProfiles"));
-
-
-// 4. Downloader infrastructure (resolves IFileDownloadBackgroundService<SearchAggregate>)
 builder.Services.TryAddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
 builder.Services.AddHostedService<QueuedHostedService>();
 builder.Services.TryAddScoped<IPostgresCsvExporter, PostgresCsvExporter>();
@@ -121,8 +113,9 @@ builder.Services.TryAddTransient(
     typeof(FileDownloadBackgroundService<>));
 
 
-// or AddTransient / AddSingleton to match the repository's dependencies and lifetime
-
+builder.Services
+    .AddOptions<ConfiguredSpecificationProfile>("AllEstablishmentsDownload")
+    .Bind(builder.Configuration.GetSection("ExportProfiles:AllEstablishmentsDownload"));
 
 
 ////////////////////////////////////////////////////////////////////////////////

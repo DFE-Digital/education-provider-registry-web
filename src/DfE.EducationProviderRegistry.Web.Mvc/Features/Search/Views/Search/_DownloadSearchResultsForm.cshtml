@@ -1,16 +1,38 @@
 ﻿@using DfE.EducationProviderRegistry.Web.Mvc.Features.Search.ViewModels.Results
 @model SearchResultsViewModel
 
+@{
+    List<(IFilterViewModel Filter, SelectedFilterValueViewModel Value)> selectedFilters =
+        (Model.Filters ?? [])
+            .SelectMany(filter =>
+                (filter.SelectedValues ?? []).Select(selectedValue =>
+                    (
+                        Filter: filter,
+                        Value: selectedValue
+                    )))
+            .ToList();
+}
+
 <form id="download-search-results-form"
       asp-action="DownloadResults"
       asp-controller="Search"
       method="post"
       hidden>
-    <input type="hidden" name="PrimarySearchTerms" value="@Model.PrimarySearchTerms" />
-    <input type="hidden" name="SecondarySearchTerms" value="@Model.SecondarySearchTerms" />
+    <input type="hidden" name="What" value="@Model.SearchRequest?.What" />
+    <input type="hidden" name="Where" value="@Model.SearchRequest?.Where" />
     <input type="hidden"
            id="download-sort-direction"
-           name="SelectedSortDirection"
-           value="@Model.SelectedSortDirection" />
-    @* Add hidden inputs for any active filter properties bound by SearchDownloadRequest *@
+           name="Sort"
+           value="@(Model.SearchRequest?.Sort ?? Model.SelectedSortDirection)" />
+    <input type="hidden" name="Offset" value="@Model.SearchRequest?.Offset" />
+    <input type="hidden" name="RecordsPerPage" value="@Model.SearchRequest?.RecordsPerPage" />
+    <input type="hidden" name="PageNumber" value="@Model.SearchRequest?.PageNumber" />
+
+    @foreach ((IFilterViewModel filter, SelectedFilterValueViewModel selectedValue) in selectedFilters)
+    {
+        @* Adjust name to match the exact [FromForm] binding name on SearchRequestViewModel *@
+        <input type="hidden"
+               name="@($"Filters[{filter.Name}]")"
+               value="@selectedValue.Value" />
+    }
 </form>

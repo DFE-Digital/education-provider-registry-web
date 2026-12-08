@@ -21,26 +21,35 @@ public sealed class SearchFiltersToFilterRequestsMapper : IMapper<SearchRequestV
     {
         ArgumentNullException.ThrowIfNull(input);
 
+        Dictionary<string, List<string>> selectedFacets = input.SelectedFacets ?? [];
+        input.SelectedFacets = selectedFacets;
+
         const string statusFacet = "status";
         const string closedStatusValue = "closed";
 
-        if (!input.SelectedFacets.TryGetValue(statusFacet, out List<string>? statuses) ||
+        if (!selectedFacets.TryGetValue(statusFacet, out List<string>? statuses) ||
+            statuses is null ||
             !statuses.Any(value => !string.IsNullOrWhiteSpace(value)))
         {
             statuses = input.IncludeClosedProviders
                 ? ["Open", "Open, but proposed to close", "Closed"]
                 : ["Open", "Open, but proposed to close"];
 
-            input.SelectedFacets[statusFacet] = statuses;
+            selectedFacets[statusFacet] = statuses;
         }
 
         input.IncludeClosedProviders =
             statuses.Contains(closedStatusValue, StringComparer.OrdinalIgnoreCase);
 
-        List<FilterRequest> filters = [.. _facetMapper.Map(input.SelectedFacets)];
+        List<FilterRequest> filters = [.. _facetMapper.Map(selectedFacets)];
 
-        foreach ((string? name, FilterInputViewModel? filter) in input.Filters)
+        foreach ((string? name, FilterInputViewModel? filter) in input.Filters ?? [])
         {
+            if (string.IsNullOrWhiteSpace(name) || filter is null)
+            {
+                continue;
+            }
+
             if (filter.DateRange is { IsEmpty: false } dateRange)
             {
                 AddDateRange(filters, name, dateRange);
@@ -53,7 +62,6 @@ public sealed class SearchFiltersToFilterRequestsMapper : IMapper<SearchRequestV
                     filterValues: [ageRange.From!, ageRange.To!]));
             }
         }
-
 
         return filters.AsReadOnly();
     }
@@ -68,9 +76,9 @@ public sealed class SearchFiltersToFilterRequestsMapper : IMapper<SearchRequestV
             filterValues: [MapDateValue(range.From)!, MapDateValue(range.To)!]));
     }
 
-    private static string? MapDateValue(DateInputViewModel input)
+    private static string? MapDateValue(DateInputViewModel? input)
     {
-        if (input.IsEmpty)
+        if (input is null || input.IsEmpty)
         {
             return null;
         }

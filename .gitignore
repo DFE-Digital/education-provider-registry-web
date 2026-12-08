@@ -373,3 +373,6 @@ bin/konduit.sh
 
 # Maintenance page manifests
 maintenance_page/manifests/maintenance/deployment_maintenance.yml
+/src/DfE.EducationProviderRegistry.Web.Mvc/appsettings.json
+/src/DfE.EducationProviderRegistry.Web.Mvc/TestAssemblies/DfE.Core.Libraries.QueryEngine.dll
+/src/DfE.EducationProviderRegistry.Web.Mvc/TestAssemblies/DfE.EducationProviderRegistry.Core.Query.dll

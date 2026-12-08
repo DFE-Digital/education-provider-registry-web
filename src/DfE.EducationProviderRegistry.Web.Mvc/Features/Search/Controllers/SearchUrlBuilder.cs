@@ -63,6 +63,11 @@ public static class SearchUrlBuilder
 
         foreach (KeyValuePair<string, List<string>> facet in selectedFacets)
         {
+            if (facet.Value is null)
+            {
+                continue;
+            }
+
             foreach (string? value in facet.Value)
             {
                 AddIfNotEmpty(
@@ -75,24 +80,40 @@ public static class SearchUrlBuilder
 
     private static void AddFilters(
         QueryBuilder query,
-        Dictionary<string, FilterInputViewModel> filters)
+        Dictionary<string, FilterInputViewModel?>? filters)
     {
-        foreach ((string name, FilterInputViewModel filter) in filters)
+        if (filters is null)
         {
+            return;
+        }
+
+        foreach ((string? name, FilterInputViewModel? filter) in filters)
+        {
+            if (string.IsNullOrWhiteSpace(name) || filter is null)
+            {
+                continue;
+            }
+
             if (filter.DateRange is { IsEmpty: false } dateRange)
             {
                 string prefix =
                     $"Filters[{name}].DateRange";
 
-                AddDateRangeInput(
-                    query,
-                    $"{prefix}.From",
-                    dateRange.From);
+                if (dateRange.From is not null)
+                {
+                    AddDateRangeInput(
+                        query,
+                        $"{prefix}.From",
+                        dateRange.From);
+                }
 
-                AddDateRangeInput(
-                    query,
-                    $"{prefix}.To",
-                    dateRange.To);
+                if (dateRange.To is not null)
+                {
+                    AddDateRangeInput(
+                        query,
+                        $"{prefix}.To",
+                        dateRange.To);
+                }
             }
 
             if (filter.NumberRange is { IsEmpty: false } numberRange)

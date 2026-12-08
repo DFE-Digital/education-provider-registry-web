@@ -7,7 +7,7 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-public sealed class EstablishmentDetailsAddressDisplayTests
+public sealed class EstablishmentAddressDisplayTests
 {
     [Fact]
     public async Task Address_Is_Displayed()
@@ -25,7 +25,7 @@ public sealed class EstablishmentDetailsAddressDisplayTests
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
         TextContent? displayedAddress = page.Address();

@@ -6,25 +6,26 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-public sealed class EstablishmentDetailsAgeRangeDisplayTests
+public sealed class EstablishmentGenderDisplayTests
 {
     [Fact]
-    public async Task Age_Range_Is_Displayed()
+    public async Task Gender_Is_Displayed()
     {
         // Arrange
         EstablishmentDetailsModel establishment =
             EstablishmentDetailsBuilder.Create()
                 .WithUrn(100000)
-                .WithAgeRange(low: 5, high: 11)
+                .WithGender("Mixed")
                 .Build();
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
-        TextContent? displayedAgeRange = page.AgeRange();
-        Assert.NotNull(displayedAgeRange);
-        Assert.Equal("5 to 11", displayedAgeRange.Text);
+        TextContent gender =
+            Assert.IsType<TextContent>(page.Gender());
+
+        Assert.Equal("Mixed", gender.Text);
     }
 }

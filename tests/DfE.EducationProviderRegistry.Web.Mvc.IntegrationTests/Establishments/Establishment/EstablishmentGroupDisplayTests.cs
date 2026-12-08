@@ -6,7 +6,7 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-public sealed class EstablishmentDetailsGroupDisplayTests
+public sealed class EstablishmentGroupDisplayTests
 {
     [Fact]
     public async Task Group_Is_Displayed_As_Link()
@@ -21,7 +21,7 @@ public sealed class EstablishmentDetailsGroupDisplayTests
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
         TextContent group =
@@ -46,7 +46,7 @@ public sealed class EstablishmentDetailsGroupDisplayTests
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
         Assert.Null(page.Group());

@@ -6,7 +6,7 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-public sealed class EstablishmentDetailsOfstedDisplayTests
+public sealed class EstablishmentOfstedDisplayTests
 {
     [Fact]
     public async Task Ofsted_Report_Is_Displayed_As_External_Link()
@@ -22,7 +22,7 @@ public sealed class EstablishmentDetailsOfstedDisplayTests
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
         TextContent ofsted =

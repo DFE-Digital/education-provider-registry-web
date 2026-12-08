@@ -6,28 +6,25 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-public sealed class EstablishmentDetailsNumberOfPupilsDisplayTests
+public sealed class EstablishmentPhaseOfEducationDisplayTests
 {
     [Fact]
-    public async Task Number_Of_Pupils_Is_Displayed()
+    public async Task Phase_Of_Education_Is_Displayed()
     {
         // Arrange
         EstablishmentDetailsModel establishment =
             EstablishmentDetailsBuilder.Create()
                 .WithUrn(100000)
-                .WithPupilCount(500)
-                .WithPupilBoyCount(240)
-                .WithPupilGirlCount(260)
+                .WithPhase("Primary")
                 .Build();
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
-        TextContent? pupils = page.Pupils();
-
-        Assert.NotNull(pupils);
-        Assert.Equal("500 (240 boys, 260 girls)", pupils.Text);
+        TextContent? phase = page.Phase();
+        Assert.NotNull(phase);
+        Assert.Equal("Primary", phase.Text);
     }
 }

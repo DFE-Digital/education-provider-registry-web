@@ -6,26 +6,31 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-public sealed class EstablishmentDetailsGenderDisplayTests
+public sealed class EstablishmentSenProvisionsDisplayTests
 {
     [Fact]
-    public async Task Gender_Is_Displayed()
+    public async Task Sen_Provisions_Are_Displayed()
     {
         // Arrange
         EstablishmentDetailsModel establishment =
             EstablishmentDetailsBuilder.Create()
                 .WithUrn(100000)
-                .WithGender("Mixed")
+                .WithSenProvision("Has SEN provision")
+                .WithSenProvisions(
+                [
+                    "Autistic spectrum disorder",
+                    "Speech, language and communication needs"
+                ])
                 .Build();
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
-        TextContent gender =
-            Assert.IsType<TextContent>(page.Gender());
-
-        Assert.Equal("Mixed", gender.Text);
+        TextContent? senProvisions = page.SenProvisions();
+        Assert.NotNull(senProvisions);
+        Assert.Contains("Autistic spectrum disorder", senProvisions.Text);
+        Assert.Contains("Speech, language and communication needs", senProvisions.Text);
     }
 }

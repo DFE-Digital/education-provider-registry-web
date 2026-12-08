@@ -6,31 +6,28 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-public sealed class EstablishmentDetailsSenProvisionsDisplayTests
+public sealed class EstablishmentReligiousEthosDisplayTests
 {
     [Fact]
-    public async Task Sen_Provisions_Are_Displayed()
+    public async Task Religious_Ethos_Is_Displayed()
     {
         // Arrange
         EstablishmentDetailsModel establishment =
             EstablishmentDetailsBuilder.Create()
                 .WithUrn(100000)
-                .WithSenProvision("Has SEN provision")
-                .WithSenProvisions(
-                [
-                    "Autistic spectrum disorder",
-                    "Speech, language and communication needs"
-                ])
+                .WithReligiousEthos("Church of England")
                 .Build();
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
-        TextContent? senProvisions = page.SenProvisions();
-        Assert.NotNull(senProvisions);
-        Assert.Contains("Autistic spectrum disorder", senProvisions.Text);
-        Assert.Contains("Speech, language and communication needs", senProvisions.Text);
+        TextContent? religiousEthos = page.ReligiousEthos();
+        Assert.NotNull(religiousEthos);
+
+        Assert.Equal(
+            "Church of England",
+            religiousEthos.Text);
     }
 }

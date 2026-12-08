@@ -6,7 +6,7 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-public sealed class EstablishmentDetailsWebsiteDisplayTests
+public sealed class EstablishmentWebsiteDisplayTests
 {
     [Theory]
     [InlineData(
@@ -28,7 +28,7 @@ public sealed class EstablishmentDetailsWebsiteDisplayTests
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
         TextContent website =
@@ -63,7 +63,7 @@ public sealed class EstablishmentDetailsWebsiteDisplayTests
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
         Assert.Null(page.Website());

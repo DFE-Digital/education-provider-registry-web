@@ -6,28 +6,27 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-public sealed class EstablishmentDetailsReligiousEthosDisplayTests
+public sealed class EstablishmentFreeSchoolMealsDisplayTests
 {
     [Fact]
-    public async Task Religious_Ethos_Is_Displayed()
+    public async Task Free_School_Meals_Is_Displayed()
     {
         // Arrange
         EstablishmentDetailsModel establishment =
             EstablishmentDetailsBuilder.Create()
                 .WithUrn(100000)
-                .WithReligiousEthos("Church of England")
+                .WithFreeSchoolMealsNumber(75)
+                .WithFreeSchoolMealsPercentage(15.25m)
                 .Build();
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
-        TextContent? religiousEthos = page.ReligiousEthos();
-        Assert.NotNull(religiousEthos);
+        TextContent? freeSchoolMeals = page.FreeSchoolMeals();
 
-        Assert.Equal(
-            "Church of England",
-            religiousEthos.Text);
+        Assert.NotNull(freeSchoolMeals);
+        Assert.Equal("75 (15.25%)", freeSchoolMeals.Text);
     }
 }

@@ -6,26 +6,32 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-public sealed class EstablishmentDetailsResourcedProvisionDisplayTests
+
+public sealed class EstablishmentIdentifiersDisplayTests
 {
     [Fact]
-    public async Task Resourced_Provision_Is_Displayed()
+    public async Task Identifiers_Are_Displayed()
     {
         // Arrange
         EstablishmentDetailsModel establishment =
             EstablishmentDetailsBuilder.Create()
                 .WithUrn(100000)
-                .WithSenProvision("Resourced provision")
+                .WithUkprn("12345678")
+                .WithDfeNumber("801/1234")
                 .Build();
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
-        TextContent? resourcedProvision = page.ResourcedProvision();
+        TextContent identifiers = page.Identifiers();
 
-        Assert.NotNull(resourcedProvision);
-        Assert.Equal("Resourced provision", resourcedProvision.Text);
+        Assert.Contains("LAESTAB", identifiers.Text);
+        Assert.Contains("8011234", identifiers.Text);
+        Assert.Contains("UKPRN", identifiers.Text);
+        Assert.Contains("12345678", identifiers.Text);
+        Assert.Contains("URN", identifiers.Text);
+        Assert.Contains("100000", identifiers.Text);
     }
 }

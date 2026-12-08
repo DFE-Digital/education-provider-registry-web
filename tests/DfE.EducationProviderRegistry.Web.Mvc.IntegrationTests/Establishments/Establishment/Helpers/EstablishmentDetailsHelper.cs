@@ -8,7 +8,7 @@ using DfE.EducationProviderRegistry.Web.SharedTests.Features.EstablishmentDetail
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details.Helpers;
 
-internal static class EstablishmentDetailsPageHttpHelper
+internal static class EstablishmentPageHttpHelper
 {
     public static async Task<EstablishmentPage> GetPage(EstablishmentDetailsModel stubEstablishment)
     {

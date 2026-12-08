@@ -6,32 +6,26 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-
-public sealed class EstablishmentDetailsIdentifiersDisplayTests
+public sealed class EstablishmentLocalAuthorityDisplayTests
 {
     [Fact]
-    public async Task Identifiers_Are_Displayed()
+    public async Task Local_Authority_Is_Displayed()
     {
         // Arrange
         EstablishmentDetailsModel establishment =
             EstablishmentDetailsBuilder.Create()
                 .WithUrn(100000)
-                .WithUkprn("12345678")
-                .WithDfeNumber("801/1234")
+                .WithLocalAuthorityName("Test Local Authority")
                 .Build();
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
-        TextContent identifiers = page.Identifiers();
+        TextContent? displayedLocalAuthority = page.LocalAuthority();
 
-        Assert.Contains("LAESTAB", identifiers.Text);
-        Assert.Contains("8011234", identifiers.Text);
-        Assert.Contains("UKPRN", identifiers.Text);
-        Assert.Contains("12345678", identifiers.Text);
-        Assert.Contains("URN", identifiers.Text);
-        Assert.Contains("100000", identifiers.Text);
+        Assert.NotNull(displayedLocalAuthority);
+        Assert.Equal("Test Local Authority", displayedLocalAuthority.Text);
     }
 }

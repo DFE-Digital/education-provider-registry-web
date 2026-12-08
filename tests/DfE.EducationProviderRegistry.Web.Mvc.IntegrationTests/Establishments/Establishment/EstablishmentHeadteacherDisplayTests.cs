@@ -7,7 +7,7 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-public sealed class EstablishmentDetailsHeadteacherDisplayTests
+public sealed class EstablishmentHeadteacherDisplayTests
 {
     [Fact]
     public async Task Headteacher_Is_Displayed()
@@ -21,7 +21,7 @@ public sealed class EstablishmentDetailsHeadteacherDisplayTests
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
         TextContent headteacher =
@@ -42,7 +42,7 @@ public sealed class EstablishmentDetailsHeadteacherDisplayTests
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
         Assert.Null(page.Headteacher());

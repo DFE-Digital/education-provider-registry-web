@@ -6,26 +6,28 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-public sealed class EstablishmentDetailsTypeDisplayTests
+public sealed class EstablishmentNumberOfPupilsDisplayTests
 {
     [Fact]
-    public async Task Type_Is_Displayed()
+    public async Task Number_Of_Pupils_Is_Displayed()
     {
         // Arrange
         EstablishmentDetailsModel establishment =
             EstablishmentDetailsBuilder.Create()
                 .WithUrn(100000)
-                .WithType("Community school")
+                .WithPupilCount(500)
+                .WithPupilBoyCount(240)
+                .WithPupilGirlCount(260)
                 .Build();
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
-        TextContent type =
-            Assert.IsType<TextContent>(page.Type());
+        TextContent? pupils = page.Pupils();
 
-        Assert.Equal("Community school", type.Text);
+        Assert.NotNull(pupils);
+        Assert.Equal("500 (240 boys, 260 girls)", pupils.Text);
     }
 }

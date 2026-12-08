@@ -6,26 +6,26 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-public sealed class EstablishmentDetailsLocalAuthorityDisplayTests
+public sealed class EstablishmentResourcedProvisionDisplayTests
 {
     [Fact]
-    public async Task Local_Authority_Is_Displayed()
+    public async Task Resourced_Provision_Is_Displayed()
     {
         // Arrange
         EstablishmentDetailsModel establishment =
             EstablishmentDetailsBuilder.Create()
                 .WithUrn(100000)
-                .WithLocalAuthorityName("Test Local Authority")
+                .WithSenProvision("Resourced provision")
                 .Build();
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
-        TextContent? displayedLocalAuthority = page.LocalAuthority();
+        TextContent? resourcedProvision = page.ResourcedProvision();
 
-        Assert.NotNull(displayedLocalAuthority);
-        Assert.Equal("Test Local Authority", displayedLocalAuthority.Text);
+        Assert.NotNull(resourcedProvision);
+        Assert.Equal("Resourced provision", resourcedProvision.Text);
     }
 }

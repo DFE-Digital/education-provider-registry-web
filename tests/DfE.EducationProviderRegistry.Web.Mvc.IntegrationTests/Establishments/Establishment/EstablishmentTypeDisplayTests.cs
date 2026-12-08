@@ -6,25 +6,26 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-public sealed class EstablishmentDetailsPhaseOfEducationDisplayTests
+public sealed class EstablishmentTypeDisplayTests
 {
     [Fact]
-    public async Task Phase_Of_Education_Is_Displayed()
+    public async Task Type_Is_Displayed()
     {
         // Arrange
         EstablishmentDetailsModel establishment =
             EstablishmentDetailsBuilder.Create()
                 .WithUrn(100000)
-                .WithPhase("Primary")
+                .WithType("Community school")
                 .Build();
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
-        TextContent? phase = page.Phase();
-        Assert.NotNull(phase);
-        Assert.Equal("Primary", phase.Text);
+        TextContent type =
+            Assert.IsType<TextContent>(page.Type());
+
+        Assert.Equal("Community school", type.Text);
     }
 }

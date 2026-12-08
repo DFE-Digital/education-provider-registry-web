@@ -6,29 +6,29 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-public sealed class EstablishmentDetailsReligiousCharacterDisplayTests
+public sealed class EstablishmentTelephoneNumberDisplayTests
 {
     [Fact]
-    public async Task Religious_Character_Is_Displayed()
+    public async Task Telephone_Number_Is_Displayed()
     {
         // Arrange
         EstablishmentDetailsModel establishment =
             EstablishmentDetailsBuilder.Create()
                 .WithUrn(100000)
-                .WithReligiousCharacter("Church of England")
+                .WithTelephoneNumber("01234 567890")
                 .Build();
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
-        TextContent religiousCharacter =
+        TextContent telephoneNumber =
             Assert.IsType<TextContent>(
-                page.ReligiousCharacter());
+                page.TelephoneNumber());
 
         Assert.Equal(
-            "Church of England",
-            religiousCharacter.Text);
+            "01234 567890",
+            telephoneNumber.Text);
     }
 }

@@ -6,29 +6,25 @@ using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-public sealed class EstablishmentDetailsTelephoneNumberDisplayTests
+public sealed class EstablishmentAgeRangeDisplayTests
 {
     [Fact]
-    public async Task Telephone_Number_Is_Displayed()
+    public async Task Age_Range_Is_Displayed()
     {
         // Arrange
         EstablishmentDetailsModel establishment =
             EstablishmentDetailsBuilder.Create()
                 .WithUrn(100000)
-                .WithTelephoneNumber("01234 567890")
+                .WithAgeRange(low: 5, high: 11)
                 .Build();
 
         // Act
         EstablishmentPage page =
-            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
+            await EstablishmentPageHttpHelper.GetPage(establishment);
 
         // Assert
-        TextContent telephoneNumber =
-            Assert.IsType<TextContent>(
-                page.TelephoneNumber());
-
-        Assert.Equal(
-            "01234 567890",
-            telephoneNumber.Text);
+        TextContent? displayedAgeRange = page.AgeRange();
+        Assert.NotNull(displayedAgeRange);
+        Assert.Equal("5 to 11", displayedAgeRange.Text);
     }
 }

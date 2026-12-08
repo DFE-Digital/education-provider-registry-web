@@ -1,74 +1,58 @@
-﻿using DfE.Core.Libraries.CleanArchitecture.Application;
-using DfE.Core.Libraries.IntegrationTests.Abstractions;
-using DfE.Document.Anglesharp;
-using DfE.EducationProviderRegistry.Core.Query.Contracts.TestDoubles.EstablishmentDetails;
+﻿using DfE.EducationProviderRegistry.Core.Query.Contracts.TestDoubles.EstablishmentDetails;
 using DfE.EducationProviderRegistry.Core.Query.Establishments.Application.Model;
-using DfE.EducationProviderRegistry.Core.Query.Establishments.Application.UseCases.GetEstablishmentByUrn;
-using DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.TestDoubles;
+using DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details.Helpers;
 using DfE.EducationProviderRegistry.Web.PageComponents;
-using DfE.EducationProviderRegistry.Web.PageComponents.GovUk;
 using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
-using DfE.EducationProviderRegistry.Web.SharedTests.Features.EstablishmentDetails;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details;
 
-public sealed class EstablishmentDetailsWebsiteDisplayTests : IntegrationTestsBase
+public sealed class EstablishmentDetailsWebsiteDisplayTests
 {
     [Theory]
-    [InlineData("https://test.example", "https://test.example")]
-    [InlineData("school.sh.example", "https://school.sh.example")]
-    public async Task Website_Protocol_Is_Normalised(string seededWebsite, string linkedWebsite)
+    [InlineData(
+        "https://test.example",
+        "https://test.example")]
+    [InlineData(
+        "school.sh.example",
+        "https://school.sh.example")]
+    public async Task Website_Protocol_Is_Normalised(
+        string seededWebsite,
+        string linkedWebsite)
     {
+        // Arrange
         EstablishmentDetailsModel establishment =
             EstablishmentDetailsBuilder.Create()
                 .WithUrn(100000)
                 .WithWebsite(seededWebsite)
                 .Build();
 
-        EstablishmentDetailsReadModel readModel = new()
-        {
-            Establishment = establishment
-        };
-
-        UseCaseResponse<EstablishmentDetailsReadModel> stubResponse =
-            UseCaseResponse<EstablishmentDetailsReadModel>.Success(readModel);
-
-        UseCaseStub<GetEstablishmentByUrnRequest, EstablishmentDetailsReadModel> stubUseCase = new(stubResponse);
-
-        using WebApplicationFactory<Program> factory = WebApplicationFactoryProvider.StubUseCase(stubUseCase);
-
-        using HttpClient client = factory.CreateClient();
-
         // Act
-        using HttpResponseMessage httpResponseMessage =
-            await client.GetAsync(
-                EstablishmentRoutes.Details("100000"),
-                TestContext.Current.CancellationToken);
+        EstablishmentPage page =
+            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
 
         // Assert
+        TextContent website =
+            Assert.IsType<TextContent>(page.Website());
 
-        using IHtmlDocument document = await httpResponseMessage.AssertSuccessfulHtmlResponseAsync();
-        EstablishmentPage page = new(SearchContext.From(document));
+        Assert.Equal(seededWebsite, website.Text);
 
-        TextContent websiteValue =
-            page.Details().Rows
-                .Single((row)
-                    => row[0].Text == "Website")[1]; // return the value of the row
+        Assert.NotNull(website.Link);
+        Assert.Equal(linkedWebsite, website.Link.Url);
+        Assert.True(website.Link.OpensInNewWindow);
 
+        string[] externalLinkSecurityAttributes =
+        [
+            "noreferrer",
+            "noopener"
+        ];
 
-        Assert.Equal(seededWebsite, websiteValue.Text);
-
-        Assert.NotNull(websiteValue.Link);
-        Assert.Equal(linkedWebsite, websiteValue.Link.Url);
-        Assert.True(websiteValue.Link.OpensInNewWindow);
-
-        string[] externalLinkSecurityAttributes = ["noreferrer", "noopener"];
-
-        Assert.Equivalent(externalLinkSecurityAttributes, websiteValue.Link.SecurityAttributes);
+        Assert.Equivalent(
+            externalLinkSecurityAttributes,
+            website.Link.SecurityAttributes);
     }
 
     [Fact]
-    public async Task Website_Row_Is_Not_Displayed_When_Website_Is_Not_Present()
+    public async Task Website_Is_Not_Displayed_When_Not_Present()
     {
         // Arrange
         EstablishmentDetailsModel establishment =
@@ -77,35 +61,11 @@ public sealed class EstablishmentDetailsWebsiteDisplayTests : IntegrationTestsBa
                 .WithWebsite(null)
                 .Build();
 
-        EstablishmentDetailsReadModel readModel = new()
-        {
-            Establishment = establishment
-        };
-
-        UseCaseResponse<EstablishmentDetailsReadModel> stubResponse =
-            UseCaseResponse<EstablishmentDetailsReadModel>.Success(readModel);
-
-        UseCaseStub<GetEstablishmentByUrnRequest, EstablishmentDetailsReadModel> stubUseCase = new(stubResponse);
-
-        using WebApplicationFactory<Program> factory =
-            WebApplicationFactoryProvider.StubUseCase(stubUseCase);
-
-        using HttpClient client = factory.CreateClient();
-
         // Act
-        using HttpResponseMessage response =
-            await client.GetAsync(
-                EstablishmentRoutes.Details("100000"),
-                TestContext.Current.CancellationToken);
+        EstablishmentPage page =
+            await EstablishmentDetailsPageHttpHelper.GetPage(establishment);
 
         // Assert
-        using IHtmlDocument document =
-            await response.AssertSuccessfulHtmlResponseAsync();
-
-        EstablishmentPage page = new(SearchContext.From(document));
-        GovUkTable table = page.Details();
-
-        Assert.NotEmpty(table.Rows);
-        Assert.DoesNotContain(table.Rows, row => row[0].Text == "Website");
+        Assert.Null(page.Website());
     }
 }

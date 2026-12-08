@@ -23,7 +23,8 @@
     </h1>
 }
 
-<form asp-action="Search"
+<form id="search-results-form"
+      asp-action="Search"
       asp-controller="Search"
       method="get">
 
@@ -68,23 +69,18 @@
     }
 
     <div class="govuk-grid-row">
-
         <div class="govuk-grid-column-one-third">
             <div class="filter-panel">
-
                 <div class="filter-panel__title">
                     <h2 class="govuk-heading-m govuk-!-margin-bottom-0">
                         Filter
                     </h2>
                 </div>
-
                 @await Html.PartialAsync("_SearchFilters", Model)
-
             </div>
         </div>
 
         <div class="govuk-grid-column-two-thirds">
-
             @if (Model.HasResults)
             {
                 @await Html.PartialAsync("_SearchResultsHeader", Model)
@@ -95,7 +91,6 @@
                     {
                         @await Component.InvokeAsync("GovUkTable", result)
                     }
-
                 </div>
 
                 @await Html.PartialAsync("_SearchPagination", Model)
@@ -106,9 +101,99 @@
                     No results found.
                 </p>
             }
-
         </div>
-
     </div>
-
 </form>
+
+@if (Model.HasResults)
+{
+    @await Html.PartialAsync("_DownloadSearchResultsForm", Model)
+
+    <script>
+        (function() {
+            const searchForm = document.getElementById("search-results-form");
+            const downloadForm = document.getElementById("download-search-results-form");
+            const sortSelect = document.getElementById("sort");
+            const sortHidden = document.getElementById("download-sort-direction");
+
+            if (!searchForm || !downloadForm) {
+                return;
+            }
+
+            const existingNames = new Set(
+                Array.from(downloadForm.querySelectorAll("input[name]"))
+                    .map(function(el) {
+                        return el.name;
+                    })
+            );
+
+            existingNames.add("__RequestVerificationToken");
+
+            function clearDynamicInputs() {
+                const dynamicInputs = downloadForm.querySelectorAll('input[data-synced-from-search="true"]');
+                dynamicInputs.forEach(function(el) {
+                    el.remove();
+                });
+            }
+
+            function appendHiddenInput(name, value) {
+                const input = document.createElement("input");
+                input.type = "hidden";
+                input.name = name;
+                input.value = value;
+                input.setAttribute("data-synced-from-search", "true");
+                downloadForm.appendChild(input);
+            }
+
+            downloadForm.addEventListener("submit", function() {
+                if (sortSelect && sortHidden) {
+                    sortHidden.value = sortSelect.value;
+                }
+
+                clearDynamicInputs();
+
+                const elements = searchForm.querySelectorAll("input[name], select[name], textarea[name]");
+
+                elements.forEach(function(el) {
+                    const name = el.name;
+                    if (!name || el.disabled) {
+                        return;
+                    }
+
+                    const tag = el.tagName.toLowerCase();
+                    const type = (el.type || "").toLowerCase();
+
+                    if (type === "checkbox" && !el.checked) {
+                        return;
+                    }
+
+                    if (type === "radio" && !el.checked) {
+                        return;
+                    }
+
+                    const targetStatic = downloadForm.querySelector(
+                        'input[type="hidden"][name="' + CSS.escape(name) + '"]:not([data-synced-from-search="true"])'
+                    );
+
+                    if (targetStatic && type !== "checkbox" && !(tag === "select" && el.multiple)) {
+                        targetStatic.value = el.value;
+                        return;
+                    }
+
+                    if (existingNames.has(name) && targetStatic) {
+                        return;
+                    }
+
+                    if (tag === "select" && el.multiple) {
+                        Array.from(el.selectedOptions).forEach(function(opt) {
+                            appendHiddenInput(name, opt.value);
+                        });
+                        return;
+                    }
+
+                    appendHiddenInput(name, el.value || (type === "checkbox" ? "true" : ""));
+                });
+            });
+        })();
+    </script>
+}

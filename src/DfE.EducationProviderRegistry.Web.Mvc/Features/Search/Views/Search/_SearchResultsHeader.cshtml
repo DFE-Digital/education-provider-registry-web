@@ -12,12 +12,16 @@
         </label>
 
         <div class="results-actions__row">
-            <select asp-for="SelectedSortDirection" class="govuk-select dfe-results-sort__select" id="sort" name="sort">
+            <select asp-for="SelectedSortDirection"
+                    class="govuk-select dfe-results-sort__select"
+                    id="sort"
+                    name="sort">
                 <option value="az">A to Z</option>
                 <option value="za">Z to A</option>
             </select>
 
-            <button type="button"
+            <button type="submit"
+                    form="download-search-results-form"
                     class="govuk-button govuk-button--secondary results-download-button"
                     data-module="govuk-button">
                 Download results

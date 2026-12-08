@@ -1,3 +1,15 @@
+using DfE.Core.Libraries.CleanArchitecture.Application;
+using DfE.EducationProviderRegistry.Core.Query.Download.Search.Application.Infrastructure;
+using DfE.EducationProviderRegistry.Core.Query.Download.Search.Application.UseCases;
+using DfE.EducationProviderRegistry.Core.Query.Download.Search.Application.UseCases.Request;
+using DfE.EducationProviderRegistry.Core.Query.Download.Search.Application.UseCases.Response;
+using DfE.EducationProviderRegistry.Core.Query.Download.Search.Infrastructure;
+using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.DownloadServiceNew;
+using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.DownloadServiceNew.BackgroundWorker;
+using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.DownloadServiceNew.CsvExporter;
+using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.DownloadServiceNew.DownloadQueue;
+using DfE.EducationProviderRegistry.Data.DatabaseModels.Context;
+using DfE.EducationProviderRegistry.Data.DatabaseModels.Models;
 using DfE.EducationProviderRegistry.Web.Mvc.Extensions;
 using DfE.EducationProviderRegistry.Web.Mvc.Features.Download;
 using DfE.EducationProviderRegistry.Web.Mvc.Features.Download.Datasets.Views;
@@ -9,6 +21,8 @@ using DfE.EducationProviderRegistry.Web.Mvc.Middleware;
 using DfE.EducationProviderRegistry.Web.Mvc.Settings;
 using Microsoft.AspNetCore.CookiePolicy;
 using Microsoft.AspNetCore.Mvc.Razor;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -74,6 +88,47 @@ builder.Services.AddScoped<ISession>(provider =>
     provider.GetRequiredService<IHttpContextAccessor>().HttpContext!.Session);
 
 builder.Services.AddBreadcrumbDependencies(builder.Configuration);
+
+
+////////////////////////////////////////////////////////////////////////////////
+///
+
+builder.Services.AddTransient<
+    IUseCase<SearchDownloadRequest, UseCaseResponse<SearchDownloadResponse>>,
+    SearchDownloadResultUseCase>();
+
+builder.Services.AddScoped<
+    ISearchDownloadRepository, SearchDownloadRepository>();
+
+
+// Ensure non-generic DbContext resolves if required by QueryEngine / Exporter
+builder.Services.TryAddScoped<DbContext>(provider =>
+    provider.GetRequiredService<EducationProviderRegistryDbContext>());
+
+// 2. Configuration bindings for SearchConfiguration and ExportProfiles
+//builder.Services.Configure<SearchConfiguration>(
+//    configuration.GetSection("SearchConfiguration"));
+//builder.Services.Configure<Dictionary<string, ExportProfile>>(
+//    configuration.GetSection("ExportProfiles"));
+
+
+// 4. Downloader infrastructure (resolves IFileDownloadBackgroundService<SearchAggregate>)
+builder.Services.TryAddSingleton<IBackgroundTaskQueue, BackgroundTaskQueue>();
+builder.Services.AddHostedService<QueuedHostedService>();
+builder.Services.TryAddScoped<IPostgresCsvExporter, PostgresCsvExporter>();
+builder.Services.TryAddTransient(
+    typeof(IFileDownloadBackgroundService<>),
+    typeof(FileDownloadBackgroundService<>));
+
+
+// or AddTransient / AddSingleton to match the repository's dependencies and lifetime
+
+
+
+////////////////////////////////////////////////////////////////////////////////
+
+
+
 
 WebApplication app = builder.Build();
 

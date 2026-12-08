@@ -1,0 +1,16 @@
+﻿@using DfE.EducationProviderRegistry.Web.Mvc.Features.Search.ViewModels.Results
+@model SearchResultsViewModel
+
+<form id="download-search-results-form"
+      asp-action="DownloadResults"
+      asp-controller="Search"
+      method="post"
+      hidden>
+    <input type="hidden" name="PrimarySearchTerms" value="@Model.PrimarySearchTerms" />
+    <input type="hidden" name="SecondarySearchTerms" value="@Model.SecondarySearchTerms" />
+    <input type="hidden"
+           id="download-sort-direction"
+           name="SelectedSortDirection"
+           value="@Model.SelectedSortDirection" />
+    @* Add hidden inputs for any active filter properties bound by SearchDownloadRequest *@
+</form>

@@ -1,6 +1,8 @@
 ﻿using System.Collections.ObjectModel;
 using DfE.Core.Libraries.CleanArchitecture.Application;
 using DfE.Core.Libraries.CrossCutting.Mapper;
+using DfE.EducationProviderRegistry.Core.Query.Download.Search.Application.UseCases.Request;
+using DfE.EducationProviderRegistry.Core.Query.Download.Search.Application.UseCases.Response;
 using DfE.EducationProviderRegistry.Core.Query.Search.Application.Models.Filter;
 using DfE.EducationProviderRegistry.Core.Query.Search.Application.Models.Sort;
 using DfE.EducationProviderRegistry.Core.Query.Search.Application.UseCases.Request;
@@ -17,22 +19,26 @@ namespace DfE.EducationProviderRegistry.Web.Mvc.Features.Search.Controllers;
 public sealed class SearchController : Controller
 {
     private readonly IUseCase<SearchRequest, UseCaseResponse<SearchResponse>> _searchUseCase;
+    private readonly IUseCase<SearchDownloadRequest, UseCaseResponse<SearchDownloadResponse>> _downloadUseCase;
     private readonly IMapper<SearchResultsMappingContext, SearchResultsViewModel> _searchResponseToViewModelMapper;
     private readonly IMapper<SearchRequestViewModel, ReadOnlyCollection<FilterRequest>> _selectedFiltersToFiltersRequestsMapper;
     private readonly ISearchFilterSelectionHandler _searchFilterSelectionHandler;
 
     public SearchController(
         IUseCase<SearchRequest, UseCaseResponse<SearchResponse>> searchUseCase,
+        IUseCase<SearchDownloadRequest, UseCaseResponse<SearchDownloadResponse>> downloadUseCase,
         IMapper<SearchResultsMappingContext, SearchResultsViewModel> searchResponseToViewModelMapper,
         IMapper<SearchRequestViewModel, ReadOnlyCollection<FilterRequest>> selectedFiltersToFiltersRequestsMapper,
         ISearchFilterSelectionHandler searchFilterSelectionHandler)
     {
         ArgumentNullException.ThrowIfNull(searchUseCase);
+        ArgumentNullException.ThrowIfNull(downloadUseCase);
         ArgumentNullException.ThrowIfNull(searchResponseToViewModelMapper);
         ArgumentNullException.ThrowIfNull(selectedFiltersToFiltersRequestsMapper);
         ArgumentNullException.ThrowIfNull(searchFilterSelectionHandler);
 
         _searchUseCase = searchUseCase;
+        _downloadUseCase = downloadUseCase;
         _searchResponseToViewModelMapper = searchResponseToViewModelMapper;
         _selectedFiltersToFiltersRequestsMapper = selectedFiltersToFiltersRequestsMapper;
         _searchFilterSelectionHandler = searchFilterSelectionHandler;
@@ -45,14 +51,13 @@ public sealed class SearchController : Controller
     }
 
     [HttpGet("results")]
-    public async Task<IActionResult> Search(SearchRequestViewModel model)
+    public async Task<IActionResult> Search(
+        SearchRequestViewModel model,
+        CancellationToken cancellationToken)
     {
-        // TODO should fall onto mapper ... tidy so it uses the normal results composition path
-        // compose Results through the same Web presentation path
-        // without executing the search?
         if (!ModelState.IsValid)
         {
-            return View("Results", new SearchResultsViewModel()
+            return View("Results", new SearchResultsViewModel
             {
                 SearchRequest = model,
                 PrimarySearchTerms = model.What,
@@ -63,37 +68,66 @@ public sealed class SearchController : Controller
             });
         }
 
-        string sortDirection = model.Sort switch
-        {
-            "za" => "desc",
-            _ => "asc"
-        };
+        SearchResultsViewModel updatedModel = await BuildSearchResultsViewModelAsync(
+            model,
+            cancellationToken);
 
-        SortOrder sortOrder = new(
-            sortField: "TO_BE_DEFINED",
-            sortDirection: sortDirection,
-            validSortFields:
-            [
-                "TO_BE_DEFINED"
-            ]);
+        return View("Results", updatedModel);
+    }
 
-        _searchFilterSelectionHandler.Handle(model);
+    [HttpPost("results/download")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DownloadResults(
+        [FromForm] SearchRequestViewModel model,
+        CancellationToken cancellationToken)
+    {
+        ReadOnlyCollection<SearchTermRequest> searchTerms = BuildSearchTerms(model);
+        SortOrder sortOrder = BuildSortOrder(model);
+        ReadOnlyCollection<FilterRequest> searchFilterRequests = BuildFilterRequests(model);
+
+        SearchDownloadRequest downloadRequest = new(
+            searchTerms,
+            searchFilterRequests,
+            sortOrder);
+
+        UseCaseResponse<SearchDownloadResponse> downloadResponse =
+            await _downloadUseCase.HandleRequestAsync(downloadRequest, cancellationToken);
+
+        SearchResultsViewModel updatedModel = await BuildSearchResultsViewModelAsync(
+            model,
+            cancellationToken,
+            searchTerms,
+            sortOrder,
+            searchFilterRequests);
+
+        return View("Results", updatedModel);
+    }
+
+    private async Task<SearchResultsViewModel> BuildSearchResultsViewModelAsync(
+        SearchRequestViewModel model,
+        CancellationToken cancellationToken,
+        ReadOnlyCollection<SearchTermRequest>? existingSearchTerms = null,
+        SortOrder? existingSortOrder = null,
+        ReadOnlyCollection<FilterRequest>? existingFilterRequests = null)
+    {
+        ReadOnlyCollection<SearchTermRequest> searchTerms =
+            existingSearchTerms ?? BuildSearchTerms(model);
+
+        SortOrder sortOrder =
+            existingSortOrder ?? BuildSortOrder(model);
 
         ReadOnlyCollection<FilterRequest> searchFilterRequests =
-            _selectedFiltersToFiltersRequestsMapper.Map(model);
+            existingFilterRequests ?? BuildFilterRequests(model);
 
         SearchRequest searchRequest = new(
-            searchTerms: [
-                new SearchTermRequest("what", model.What!),
-                new SearchTermRequest("where", model.Where!),
-            ],
+            searchTerms,
             searchFilterRequests,
             sortOrder,
             model.Offset,
             model.RecordsPerPage);
 
         UseCaseResponse<SearchResponse> searchResponse =
-            await _searchUseCase.HandleRequestAsync(searchRequest);
+            await _searchUseCase.HandleRequestAsync(searchRequest, cancellationToken);
 
         SearchResultsViewModel updatedModel =
             _searchResponseToViewModelMapper.Map(
@@ -103,8 +137,43 @@ public sealed class SearchController : Controller
 
         ModelState.Clear();
 
-        FilterValidationErrors.Apply(ModelState, searchResponse.Model.ValidationErrors);
+        FilterValidationErrors
+            .Apply(ModelState, searchResponse.Model.ValidationErrors);
 
-        return View("Results", updatedModel);
+        return updatedModel;
+    }
+
+    private static ReadOnlyCollection<SearchTermRequest> BuildSearchTerms(SearchRequestViewModel model)
+    {
+        ArgumentNullException.ThrowIfNull(model);
+
+        return new ReadOnlyCollection<SearchTermRequest>(
+        [
+            new SearchTermRequest("what", model.What!),
+            new SearchTermRequest("where", model.Where!),
+        ]);
+    }
+
+    private static SortOrder BuildSortOrder(SearchRequestViewModel model)
+    {
+        string sortDirection = model.Sort switch
+        {
+            "za" => "desc",
+            _ => "asc"
+        };
+
+        return new SortOrder(
+            sortField: "TO_BE_DEFINED",
+            sortDirection: sortDirection,
+            validSortFields:
+            [
+                "TO_BE_DEFINED"
+            ]);
+    }
+
+    private ReadOnlyCollection<FilterRequest> BuildFilterRequests(SearchRequestViewModel model)
+    {
+        _searchFilterSelectionHandler.Handle(model);
+        return _selectedFiltersToFiltersRequestsMapper.Map(model);
     }
 }

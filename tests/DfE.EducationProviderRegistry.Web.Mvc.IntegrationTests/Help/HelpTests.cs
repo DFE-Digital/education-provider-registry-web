@@ -25,6 +25,6 @@ public sealed class HelpTests
 
         HelpPage page = new(queryHandler);
 
-        Assert.Equal("Help", page.Heading());
+        Assert.Equal("Help using Find education provider records", page.Heading());
     }
 }

@@ -9,6 +9,7 @@ using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.Do
 using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.DownloadServiceNew.BackgroundWorker;
 using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.DownloadServiceNew.CsvExporter;
 using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.DownloadServiceNew.DownloadQueue;
+using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.QueryEngine;
 using DfE.EducationProviderRegistry.Data.DatabaseModels.Context;
 using DfE.EducationProviderRegistry.Web.Mvc.Extensions;
 using DfE.EducationProviderRegistry.Web.Mvc.Features.Download;
@@ -76,6 +77,7 @@ builder.Services.Configure<RazorViewEngineOptions>(options =>
 
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IQueryEngine, StubQueryEngine>();
 
 builder.Services.AddSession(options =>
 {
@@ -128,7 +130,7 @@ WebApplication app = builder.Build();
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    app.UseExceptionHandler("/error/server-error");
     // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
     app.UseHsts();
 }

@@ -6,84 +6,58 @@
     string bindingName = $"Filters[{Model.Name}].NumberRange";
     string idPrefix = $"filter-{Model.Name.Replace("_", "-")}";
 
-    string fromKey = $"{bindingName}.From";
-    string toKey = $"{bindingName}.To";
-
-    string? fromError =
-        ViewData.ModelState[fromKey]?
-            .Errors
-            .FirstOrDefault()?
-            .ErrorMessage;
-
-    string? toError =
-        ViewData.ModelState[toKey]?
-            .Errors
-            .FirstOrDefault()?
-            .ErrorMessage;
+    (string Suffix, string? Value)[] ranges =
+    [
+        ("From", Model.Range.From),
+        ("To", Model.Range.To)
+    ];
 }
 
 <fieldset class="govuk-fieldset"
           role="group">
 
     <div class="govuk-date-input">
-        <div class="govuk-date-input__item">
-            <div class="govuk-form-group @(fromError is null ? null : "govuk-form-group--error")">
+        @foreach ((string suffix, string? value) in ranges)
+        {
+            string id = $"{idPrefix}-{suffix.ToLowerInvariant()}";
+            string errorId = $"{id}-error";
+            string modelStateKey = $"{bindingName}.{suffix}";
 
-                <label class="govuk-label govuk-date-input__label"
-                       for="@($"{idPrefix}-from")">
-                    From
-                </label>
+            string? error =
+                ViewData.ModelState[modelStateKey]?
+                    .Errors
+                    .FirstOrDefault()?
+                    .ErrorMessage;
 
-                @if (fromError is not null)
-                {
-                    <p id="@($"{idPrefix}-from-error")"
-                       class="govuk-error-message">
-                        <span class="govuk-visually-hidden">
-                            Error:
-                        </span>
-                        @fromError
-                    </p>
-                }
+            <div class="govuk-date-input__item">
+                <div class="govuk-form-group @(error is null ? null : "govuk-form-group--error")">
 
-                <input class="govuk-input govuk-input--width-2 @(fromError is null ? null : "govuk-input--error")"
-                       id="@($"{idPrefix}-from")"
-                       name="@fromKey"
-                       value="@Model.Range.From"
-                       type="text"
-                       maxlength="2"
-                       inputmode="numeric"
-                       aria-describedby="@(fromError is null ? null : $"{idPrefix}-from-error")" />
+                    <label class="govuk-label govuk-date-input__label"
+                           for="@id">
+                        @suffix
+                    </label>
+
+                    @if (error is not null)
+                    {
+                        <p id="@errorId"
+                           class="govuk-error-message">
+                            <span class="govuk-visually-hidden">
+                                Error:
+                            </span>
+                            @error
+                        </p>
+                    }
+
+                    <input class="govuk-input govuk-input--width-2 @(error is null ? null : "govuk-input--error")"
+                           id="@id"
+                           name="@modelStateKey"
+                           value="@value"
+                           type="text"
+                           maxlength="2"
+                           inputmode="numeric"
+                           aria-describedby="@(error is null ? null : errorId)" />
+                </div>
             </div>
-        </div>
-
-        <div class="govuk-date-input__item">
-            <div class="govuk-form-group @(toError is null ? null : "govuk-form-group--error")">
-
-                <label class="govuk-label govuk-date-input__label"
-                       for="@($"{idPrefix}-to")">
-                    To
-                </label>
-
-                @if (toError is not null)
-                {
-                    <p id="@($"{idPrefix}-to-error")"
-                       class="govuk-error-message">
-                        <span class="govuk-visually-hidden">
-                            Error:
-                        </span>
-                        @toError
-                    </p>
-                }
-
-                <input class="govuk-input govuk-input--width-2 @(toError is null ? null : "govuk-input--error")"
-                       id="@($"{idPrefix}-to")"
-                       name="@toKey"
-                       value="@Model.Range.To"
-                       type="text"
-                       maxlength="2"
-                       inputmode="numeric"
-                       aria-describedby="@(toError is null ? null : $"{idPrefix}-to-error")" />
-            </div>
-        </div>
+        }
     </div>
 </fieldset>

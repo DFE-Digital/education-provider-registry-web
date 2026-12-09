@@ -3,12 +3,12 @@ using DfE.Document.Abstractions;
 using DfE.Document.Anglesharp;
 using DfE.EducationProviderRegistry.Core.Query.Test.Database.Data.Search;
 using DfE.EducationProviderRegistry.Data.DatabaseModels.Models;
-using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
+using DfE.EducationProviderRegistry.Web.PageComponents.Pages.Search;
 using DfE.EducationProviderRegistry.Web.SharedTests.AngleSharp.Extensions;
 using DfE.EducationProviderRegistry.Web.SharedTests.Features.Search;
 using DfE.EducationProviderRegistry.Web.SharedTests.PageComponents;
-using SearchFiltersComponent = DfE.EducationProviderRegistry.Web.PageComponents.Pages.SearchFiltersComponent;
-using SearchResultsComponent = DfE.EducationProviderRegistry.Web.PageComponents.Pages.SearchResultsComponent;
+using SearchFiltersComponent = DfE.EducationProviderRegistry.Web.PageComponents.Pages.Search.SearchFiltersComponent;
+using SearchResultsComponent = DfE.EducationProviderRegistry.Web.PageComponents.Pages.Search.SearchResultsComponent;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.SystemTests.Search;
 

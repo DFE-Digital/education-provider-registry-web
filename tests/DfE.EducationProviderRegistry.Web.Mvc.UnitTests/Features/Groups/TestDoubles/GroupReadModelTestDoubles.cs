@@ -19,8 +19,7 @@ internal static class GroupReadModelTestDoubles
             Status = "Open",
             TypeName = "Multi-academy trust",
             TypeCode = "02",
-            Members = Array.Empty<MemberReadModel>(),
-            Trustees = Array.Empty<TrusteeReadModel>(),
+            Governors = Array.Empty<GovernorReadModel>(),
             Establishments = Array.Empty<EstablishmentReadModel>()
         };
     }

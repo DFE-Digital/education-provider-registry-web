@@ -2,5 +2,5 @@
 
 public static class EstablishmentRoutes
 {
-    public static Uri Details(string urn) => new($"establishments/{urn}", UriKind.Relative);
+    public static Uri EstablishmentByUrn(string urn) => new($"establishments/{urn}", UriKind.Relative);
 }

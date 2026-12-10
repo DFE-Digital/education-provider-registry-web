@@ -1,18 +1,28 @@
 ﻿using DfE.Document.Abstractions;
 using DfE.EducationProviderRegistry.Web.PageComponents.GovUk;
 
-namespace DfE.EducationProviderRegistry.Web.PageComponents.Pages;
+namespace DfE.EducationProviderRegistry.Web.PageComponents.Pages.Establishments;
 
 public sealed class EstablishmentPage
 {
-    private readonly ISearchContext _context;
+    private readonly IQueryHandler _queryHandler;
+    private readonly TextComponent _textComponent;
 
-    public EstablishmentPage(ISearchContext context)
+    public EstablishmentPage(IQueryHandler queryHandler)
     {
-        ArgumentNullException.ThrowIfNull(context);
+        ArgumentNullException.ThrowIfNull(queryHandler);
+        _queryHandler = queryHandler;
 
-        _context = context;
+        Governance = new(_queryHandler);
+        _textComponent = new();
     }
+
+    public EstablishmentGovernanceTab Governance { get; }
+
+    public TextContent Name()
+        => _queryHandler.Handle((context) =>
+            _textComponent.GetContent(
+                context.Find("h1") ?? throw new InvalidOperationException("Could not find heading on Establishment Page")));
 
     public TextContent? Status() => FindDetail("Status");
 
@@ -56,11 +66,11 @@ public sealed class EstablishmentPage
 
     private GovUkTable Details()
     {
-        return _context
-            .Find("#details .govuk-table")?
-            .ToGovUkTable() ??
-            throw new ArgumentException(
-                "Could not find establishment details table");
+        return _queryHandler.Handle((context) =>
+            context.Find("#details .govuk-table")?
+                .ToGovUkTable() ??
+                    throw new ArgumentException("Could not find establishment details table"));
+
     }
 
     private TextContent GetRequiredDetail(string label)

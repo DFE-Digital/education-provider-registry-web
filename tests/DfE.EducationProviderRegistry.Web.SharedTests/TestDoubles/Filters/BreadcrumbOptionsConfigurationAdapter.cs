@@ -1,4 +1,5 @@
-﻿using DfE.EducationProviderRegistry.Web.Mvc.Features.Shared.Filters.Breadcrumbs.Options;
+﻿using DfE.EducationProviderRegistry.Web.Mvc.Features.Shared.Filters.Breadcrumbs.Models;
+using DfE.EducationProviderRegistry.Web.Mvc.Features.Shared.Filters.Breadcrumbs.Options;
 
 namespace DfE.EducationProviderRegistry.Web.SharedTests.TestDoubles.Filters;
 
@@ -22,11 +23,11 @@ public static class BreadcrumbOptionsConfigurationAdapter
 
             for (int journeyIndex = 0; journeyIndex < rule.BaseJourney.Count; journeyIndex++)
             {
-                BreadcrumbPrefixItem item = rule.BaseJourney[journeyIndex];
+                BreadcrumbItem item = rule.BaseJourney[journeyIndex];
                 string journeyKey = $"{ruleKey}:{nameof(BreadcrumbRouteRule.BaseJourney)}:{journeyIndex}";
 
-                configuration[$"{journeyKey}:{nameof(BreadcrumbPrefixItem.Title)}"] = item.Title;
-                configuration[$"{journeyKey}:{nameof(BreadcrumbPrefixItem.Url)}"] = item.Url;
+                configuration[$"{journeyKey}:{nameof(BreadcrumbItem.Title)}"] = item.Title;
+                configuration[$"{journeyKey}:{nameof(BreadcrumbItem.Url)}"] = item.Url;
             }
         }
 

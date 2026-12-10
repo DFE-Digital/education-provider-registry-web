@@ -1,4 +1,5 @@
-﻿using DfE.EducationProviderRegistry.Web.Mvc.Features.Shared.Filters.Breadcrumbs.Options;
+﻿using DfE.EducationProviderRegistry.Web.Mvc.Features.Shared.Filters.Breadcrumbs.Models;
+using DfE.EducationProviderRegistry.Web.Mvc.Features.Shared.Filters.Breadcrumbs.Options;
 using DfE.EducationProviderRegistry.Web.Mvc.Features.Shared.Filters.Breadcrumbs.Strategies;
 using DfE.EducationProviderRegistry.Web.Mvc.Features.Shared.Filters.Breadcrumbs.Strategies.Factories;
 using DfE.EducationProviderRegistry.Web.SharedTests.TestDoubles;
@@ -33,11 +34,7 @@ public sealed class BreadcrumbStrategyFactoryTests
         {
             BaseJourney =
             [
-                new BreadcrumbPrefixItem
-                {
-                    Title = "Home",
-                    Url = "/"
-                }
+                new BreadcrumbItem("Home", "/")
             ]
         };
 
@@ -87,11 +84,7 @@ public sealed class BreadcrumbStrategyFactoryTests
         {
             BaseJourney =
             [
-                new BreadcrumbPrefixItem
-                {
-                    Title = "Home",
-                    Url = "/"
-                }
+                new BreadcrumbItem("Home", "/")
             ]
         };
 

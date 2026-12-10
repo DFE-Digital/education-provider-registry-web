@@ -13,27 +13,26 @@ public sealed class EstablishmentGovernanceTab
         _queryHandler = queryHandler;
     }
 
-    public IReadOnlyCollection<Governor> BoardOfGovernors()
+    public IReadOnlyCollection<EstablishmentGovernor> BoardOfGovernors()
         => GetGovernorsFromTable(tableIndex: 0);
 
-    public IReadOnlyCollection<Governor> GovernorsLeftInLastYear()
+    public IReadOnlyCollection<EstablishmentGovernor> GovernorsLeftInLastYear()
         => GetGovernorsFromTable(tableIndex: 1);
 
-    private IReadOnlyCollection<Governor> GetGovernorsFromTable(int tableIndex)
+    private IReadOnlyCollection<EstablishmentGovernor> GetGovernorsFromTable(int tableIndex)
     {
         return _queryHandler.Handle((context) =>
             context.FindAll("#governance .govuk-table")
                 .ToArray()[tableIndex]
                 .ToGovUkTable()?
                 .Rows
-                .Select(row => new Governor(
+                .Select(row => new EstablishmentGovernor(
                     row[0].Text,
                     row[1].Text,
                     row[2].Text,
                     row[3].Text))
                 .ToArray() ?? throw new ArgumentException($"Could not find governors table at index {tableIndex}"));
     }
-
-
-    public sealed record Governor(string NameAndRole, string GovernorId, string AppointedBy, string TermEnds);
 }
+
+public sealed record EstablishmentGovernor(string NameAndRole, string GovernorId, string AppointedBy, string TermEnds);

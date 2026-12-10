@@ -3,7 +3,7 @@ using DfE.Document.Anglesharp;
 using DfE.EducationProviderRegistry.Core.Query.Establishments.Application.Model;
 using DfE.EducationProviderRegistry.Core.Query.Establishments.Application.UseCases.GetEstablishmentByUrn;
 using DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.TestDoubles;
-using DfE.EducationProviderRegistry.Web.PageComponents.Pages;
+using DfE.EducationProviderRegistry.Web.PageComponents.Pages.Establishments;
 using DfE.EducationProviderRegistry.Web.SharedTests.Features.EstablishmentDetails;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.IntegrationTests.Establishments.Details.Helpers;
@@ -31,7 +31,7 @@ internal static class EstablishmentPageHttpHelper
 
         using HttpResponseMessage response =
             await client.GetAsync(
-                EstablishmentRoutes.Details(
+                EstablishmentRoutes.EstablishmentByUrn(
                     stubEstablishment.Identifiers.Urn),
                 TestContext.Current.CancellationToken);
 

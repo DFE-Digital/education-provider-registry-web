@@ -4,12 +4,10 @@ using DfE.Document.Abstractions;
 using DfE.Document.Anglesharp;
 using DfE.EducationProviderRegistry.Core.Query.Contracts.TestDoubles.Establishments;
 using DfE.EducationProviderRegistry.Core.Query.Test.Database.Data.Establishments;
-using DfE.EducationProviderRegistry.Core.Query.Test.Database.Data.Search;
 using DfE.EducationProviderRegistry.Data.DatabaseModels.Models;
 using DfE.EducationProviderRegistry.Web.PageComponents.Pages.Establishments;
 using DfE.EducationProviderRegistry.Web.SharedTests.AngleSharp.Extensions;
 using DfE.EducationProviderRegistry.Web.SharedTests.Features.EstablishmentDetails;
-using DfE.EducationProviderRegistry.Web.SharedTests.Features.Search;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.SystemTests.Establishments;
 
@@ -95,7 +93,7 @@ public sealed class GetEstablishmentByUrnTests : WebApplicationFactoryBaseSystem
                 new QueryHandler(
                     SearchContext.From(document)));
 
-        IReadOnlyCollection<EstablishmentGovernanceTab.Governor> governersDisplayed =
+        IReadOnlyCollection<EstablishmentGovernor> governersDisplayed =
             [.. page.Governance
                 .BoardOfGovernors()
                 .Concat(page.Governance.GovernorsLeftInLastYear())];

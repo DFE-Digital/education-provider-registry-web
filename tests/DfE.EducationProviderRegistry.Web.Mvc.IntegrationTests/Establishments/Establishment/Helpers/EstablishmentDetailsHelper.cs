@@ -1,4 +1,5 @@
 ﻿using DfE.Core.Libraries.CleanArchitecture.Application;
+using DfE.Document.Abstractions;
 using DfE.Document.Anglesharp;
 using DfE.EducationProviderRegistry.Core.Query.Establishments.Application.Model;
 using DfE.EducationProviderRegistry.Core.Query.Establishments.Application.UseCases.GetEstablishmentByUrn;
@@ -39,6 +40,7 @@ internal static class EstablishmentPageHttpHelper
             await response.AssertSuccessfulHtmlResponseAsync();
 
         return new EstablishmentPage(
-            SearchContext.From(document));
+            new QueryHandler(
+                SearchContext.From(document)));
     }
 }

@@ -1,6 +1,7 @@
 ﻿using System.Collections.ObjectModel;
 using DfE.Core.Libraries.CleanArchitecture.Application;
 using DfE.Core.Libraries.CrossCutting.Mapper;
+using DfE.EducationProviderRegistry.Core.Query.Download.Datasets.Application.Models;
 using DfE.EducationProviderRegistry.Core.Query.Download.Search.Application.UseCases.Request;
 using DfE.EducationProviderRegistry.Core.Query.Download.Search.Application.UseCases.Response;
 using DfE.EducationProviderRegistry.Core.Query.Search.Application.Models.Filter;
@@ -18,6 +19,9 @@ namespace DfE.EducationProviderRegistry.Web.Mvc.Features.Search.Controllers;
 [Route("search")]
 public sealed class SearchController : Controller
 {
+    private const string ZipContentType = "application/zip";
+    private const string ZipExtension = ".zip";
+
     private readonly IUseCase<SearchRequest, UseCaseResponse<SearchResponse>> _searchUseCase;
     private readonly IUseCase<SearchDownloadRequest, UseCaseResponse<SearchDownloadResponse>> _downloadUseCase;
     private readonly IMapper<SearchResultsMappingContext, SearchResultsViewModel> _searchResponseToViewModelMapper;
@@ -81,26 +85,76 @@ public sealed class SearchController : Controller
         [FromForm] SearchRequestViewModel model,
         CancellationToken cancellationToken)
     {
+        using CancellationTokenSource linkedCts =
+            CancellationTokenSource.CreateLinkedTokenSource(
+                cancellationToken, HttpContext.RequestAborted);
+
         ReadOnlyCollection<SearchTermRequest> searchTerms = BuildSearchTerms(model);
         SortOrder sortOrder = BuildSortOrder(model);
         ReadOnlyCollection<FilterRequest> searchFilterRequests = BuildFilterRequests(model);
 
-        SearchDownloadRequest downloadRequest = new(
-            searchTerms,
-            searchFilterRequests,
-            sortOrder);
+        SearchDownloadRequest downloadRequest =
+            new(
+                searchTerms,
+                searchFilterRequests,
+                sortOrder);
 
         UseCaseResponse<SearchDownloadResponse> downloadResponse =
-            await _downloadUseCase.HandleRequestAsync(downloadRequest, cancellationToken);
+            await _downloadUseCase
+                .HandleRequestAsync(downloadRequest, linkedCts.Token);
 
-        SearchResultsViewModel updatedModel = await BuildSearchResultsViewModelAsync(
-            model,
-            cancellationToken,
-            searchTerms,
-            sortOrder,
-            searchFilterRequests);
+        DatasetFile? downloadedFile = downloadResponse.Model?.DownloadedFile;
+
+        if (downloadResponse.SuccessfulRequest && downloadedFile?.FileStream is not null)
+        {
+            string fileName = ResolveZipFileName(downloadedFile);
+
+            return File(
+                downloadedFile.FileStream,
+                contentType: ZipContentType,
+                fileDownloadName: fileName);
+        }
+
+        ModelState.AddModelError(
+            string.Empty,
+            downloadResponse.ErrorMessage ??
+            "The search results download could not be generated.");
+
+        SearchResultsViewModel updatedModel =
+            await BuildSearchResultsViewModelAsync(
+                model,
+                linkedCts.Token,
+                searchTerms,
+                sortOrder,
+                searchFilterRequests);
 
         return View("Results", updatedModel);
+    }
+
+    private static string ResolveZipFileName(DatasetFile downloadedFile)
+    {
+        string fallback =
+            $"Establishment_Results_{DateTime.Now:yyyyMMdd_HHmmss}{ZipExtension}";
+
+        string? candidate = downloadedFile.Filename;
+
+        if (string.IsNullOrWhiteSpace(candidate) ||
+            string.Equals(candidate.Trim(), "zip", StringComparison.OrdinalIgnoreCase))
+        {
+            return fallback;
+        }
+
+        string trimmed = Path.GetFileName(candidate.Trim());
+
+        if (string.IsNullOrWhiteSpace(trimmed) ||
+            string.Equals(trimmed, "zip", StringComparison.OrdinalIgnoreCase))
+        {
+            return fallback;
+        }
+
+        return trimmed.EndsWith(ZipExtension, StringComparison.OrdinalIgnoreCase)
+            ? trimmed
+            : $"{trimmed}{ZipExtension}";
     }
 
     private async Task<SearchResultsViewModel> BuildSearchResultsViewModelAsync(

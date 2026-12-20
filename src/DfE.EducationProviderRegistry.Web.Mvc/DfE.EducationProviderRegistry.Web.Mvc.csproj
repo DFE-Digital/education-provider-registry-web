@@ -35,6 +35,9 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Reference Include="DfE.Core.Libraries.CleanArchitecture">
+      <HintPath>TestAssemblies\DfE.Core.Libraries.CleanArchitecture.dll</HintPath>
+    </Reference>
     <Reference Include="DfE.Core.Libraries.QueryEngine">
       <HintPath>TestAssemblies\DfE.Core.Libraries.QueryEngine.dll</HintPath>
     </Reference>

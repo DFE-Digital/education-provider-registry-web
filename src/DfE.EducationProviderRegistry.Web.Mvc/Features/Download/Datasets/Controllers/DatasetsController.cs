@@ -69,12 +69,14 @@ public sealed class DatasetsController : Controller
     }
 
     [HttpGet("file")]
-    public async Task<IActionResult> FileDownload([FromQuery] List<string> filenames)
+    public async Task<IActionResult> FileDownload(
+    [FromQuery] List<string> filenames,
+    CancellationToken cancellationToken = default)
     {
-        DownloadDatasetsRequest request = new("Dataset-Download", [.. filenames]);
+        DownloadDatasetsRequest request = new("Dataset-Download-", [.. filenames ?? []]);
 
         UseCaseResponse<DownloadDatasetsResponse> response =
-            await _downloadDatasetUsecase.HandleRequestAsync(request)
+            await _downloadDatasetUsecase.HandleRequestAsync(request, cancellationToken)
             ?? throw new InvalidOperationException(
                 "Use case returned a null response.");
 
@@ -88,19 +90,28 @@ public sealed class DatasetsController : Controller
                 ?? throw new InvalidOperationException(
                     "DownloadedDataset was null.");
 
-        DownloadedDatasetViewModel viewModel =
-            _useCaseReponseToViewModelMapper.Map(dataset);
+        try
+        {
+            DownloadedDatasetViewModel viewModel =
+                _useCaseReponseToViewModelMapper.Map(dataset);
 
-        _sessionContext.SetString(
-            DownloadedViewModelKey,
-            JsonSerializer.Serialize(viewModel));
+            _sessionContext.SetString(
+                DownloadedViewModelKey,
+                JsonSerializer.Serialize(viewModel));
 
-        return File(
-            dataset.FileStream,
-            "application/zip",
-            viewModel.ZipFilename,
-            enableRangeProcessing: true);
+            return File(
+                dataset.FileStream,
+                "application/zip",
+                viewModel.ZipFilename,
+                enableRangeProcessing: true);
+        }
+        catch
+        {
+            await dataset.FileStream.DisposeAsync();
+            throw;
+        }
     }
+
 
     [HttpGet("status")]
     public IActionResult Status()

@@ -1,15 +1,13 @@
 using DfE.Core.Libraries.CleanArchitecture.Application;
 using DfE.Core.Libraries.QueryEngine.Predicate.Orchestration.Configured.Options;
-using DfE.EducationProviderRegistry.Core.Query.Download.Search.Application.Infrastructure;
+using DfE.EducationProviderRegistry.Core.Query.Download;
 using DfE.EducationProviderRegistry.Core.Query.Download.Search.Application.UseCases;
 using DfE.EducationProviderRegistry.Core.Query.Download.Search.Application.UseCases.Request;
 using DfE.EducationProviderRegistry.Core.Query.Download.Search.Application.UseCases.Response;
-using DfE.EducationProviderRegistry.Core.Query.Download.Search.Infrastructure;
-using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.DownloadServiceNew;
-using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.DownloadServiceNew.BackgroundWorker;
-using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.DownloadServiceNew.CsvExporter;
-using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.DownloadServiceNew.DownloadQueue;
-using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.QueryEngine;
+using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.DownloadService;
+using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.DownloadService.BackgroundWorker;
+using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.DownloadService.CsvExporter;
+using DfE.EducationProviderRegistry.Core.Query.Download.Shared.Infrastructure.DownloadService.DownloadQueue;
 using DfE.EducationProviderRegistry.Data.DatabaseModels.Context;
 using DfE.EducationProviderRegistry.Web.Mvc.Extensions;
 using DfE.EducationProviderRegistry.Web.Mvc.Features.Download;
@@ -77,7 +75,6 @@ builder.Services.Configure<RazorViewEngineOptions>(options =>
 
 builder.Services.AddDistributedMemoryCache();
 builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<IQueryEngine, StubQueryEngine>();
 
 builder.Services.AddSession(options =>
 {
@@ -91,17 +88,14 @@ builder.Services.AddScoped<ISession>(provider =>
 
 builder.Services.AddBreadcrumbDependencies(builder.Configuration);
 
-
-////////////////////////////////////////////////////////////////////////////////
-///
+// -------------------------------------------------------------------------
+// Search download & background export pipeline
+// -------------------------------------------------------------------------
+builder.Services.AddSearchDownloadDependencies(builder.Configuration);
 
 builder.Services.AddTransient<
     IUseCase<SearchDownloadRequest, UseCaseResponse<SearchDownloadResponse>>,
     SearchDownloadResultUseCase>();
-
-builder.Services.AddScoped<
-    ISearchDownloadRepository, SearchDownloadRepository>();
-
 
 // Ensure non-generic DbContext resolves if required by QueryEngine / Exporter
 builder.Services.TryAddScoped<DbContext>(provider =>
@@ -114,16 +108,13 @@ builder.Services.TryAddTransient(
     typeof(IFileDownloadBackgroundService<>),
     typeof(FileDownloadBackgroundService<>));
 
-
 builder.Services
-    .AddOptions<ConfiguredSpecificationProfile>("AllEstablishmentsDownload")
-    .Bind(builder.Configuration.GetSection("ExportProfiles:AllEstablishmentsDownload"));
-
-
-////////////////////////////////////////////////////////////////////////////////
-
-
-
+    .AddOptions<Dictionary<string, ConfiguredSpecificationProfile>>()
+    .Bind(builder.Configuration.GetSection("ExportProfiles"))
+    .Validate(
+        profiles => profiles.Count > 0,
+        "At least one export profile must be configured under ExportProfiles.")
+    .ValidateOnStart();
 
 WebApplication app = builder.Build();
 

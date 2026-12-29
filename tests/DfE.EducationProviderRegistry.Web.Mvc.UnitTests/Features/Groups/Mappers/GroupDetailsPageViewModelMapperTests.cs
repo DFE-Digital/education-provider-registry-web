@@ -4,7 +4,6 @@ using DfE.EducationProviderRegistry.Web.Mvc.Features.Groups.Mappers;
 using DfE.EducationProviderRegistry.Web.Mvc.Features.Groups.ViewModels;
 using DfE.EducationProviderRegistry.Web.ViewComponents.Table;
 using Microsoft.Extensions.Time.Testing;
-using GroupReadModelTestDoubles = DfE.EducationProviderRegistry.Core.Query.Contracts.TestDoubles.GroupDetails.GroupReadModelTestDoubles;
 
 namespace DfE.EducationProviderRegistry.Web.Mvc.UnitTests.Features.Groups.Mappers;
 
@@ -291,40 +290,70 @@ public sealed class GroupDetailsPageViewModelMapperTests
     }
 
     [Fact]
+    public void Map_CreatesEmptyTables_WhenCollectionsAreEmpty()
+    {
+        // Arrange
+        GroupReadModel readModel =
+            GroupReadModelBuilder.Create()
+                .Build();
+
+        // Act
+        GroupDetailsPageViewModel result = _mapper.Map(readModel);
+
+        // Assert
+        Assert.Equal("Academies (0)", result.Establishments.Tab);
+        Assert.Null(result.Establishments.Table);
+
+        Assert.Empty(
+            Assert.IsType<GovUkTable>(
+                result.Governance.TrusteesTable).Rows);
+
+        Assert.Empty(
+            Assert.IsType<GovUkTable>(
+                result.Governance.HistoricTrusteesTable).Rows);
+
+        Assert.Empty(
+            Assert.IsType<GovUkTable>(
+                result.Governance.MembersTable).Rows);
+
+        Assert.Empty(
+            Assert.IsType<GovUkTable>(
+                result.Governance.OfficersTable).Rows);
+    }
+
+    [Fact]
     public void Map_MapsGovernanceTables()
     {
         // Arrange
-        GroupReadModel model = GroupReadModelTestDoubles.Stub() with
-        {
-            Governors =
-            [
-                GovernorReadModelTestDoubles.CreateWith(
-                identifier: "T123",
-                fullName: "Test Trustee",
-                role: "Chair of Trustees",
-                startDate: new DateOnly(2020, 1, 15),
-                endDate: new DateOnly(2030, 1, 15),
-                title: "Mr",
-                appointedBy: "Appointed by academy members"),
-
-            GovernorReadModelTestDoubles.CreateWith(
-                identifier: "M123",
-                fullName: "Test Member",
-                role: "Member",
-                startDate: new DateOnly(2021, 6, 25),
-                endDate: null,
-                title: "Mrs",
-                appointedBy: "Appointed by academy members"),
-
-            GovernorReadModelTestDoubles.CreateWith(
-                identifier: "O123",
-                fullName: "Test Officer",
-                role: "Accounting Officer",
-                startDate: new DateOnly(2022, 4, 10),
-                endDate: null,
-                title: "Ms")
-            ]
-        };
+        GroupReadModel model = GroupReadModelBuilder.Create()
+            .WithGovernor(
+                GovernorReadModelBuilder.Create()
+                    .WithIdentifier("T123")
+                    .WithFullName("Test Trustee")
+                    .WithRole("Chair of Trustees")
+                    .WithStartDate(new DateOnly(2020, 1, 15))
+                    .WithEndDate(new DateOnly(2030, 1, 15))
+                    .WithTitle("Mr")
+                    .WithAppointedBy("Appointed by academy members")
+                    .Build())
+            .WithGovernor(
+                GovernorReadModelBuilder.Create()
+                    .WithIdentifier("M123")
+                    .WithFullName("Test Member")
+                    .WithRole("Member")
+                    .WithStartDate(new DateOnly(2021, 6, 25))
+                    .WithTitle("Mrs")
+                    .WithAppointedBy("Appointed by academy members")
+                    .Build())
+            .WithGovernor(
+                GovernorReadModelBuilder.Create()
+                    .WithIdentifier("O123")
+                    .WithFullName("Test Officer")
+                    .WithRole("Accounting Officer")
+                    .WithStartDate(new DateOnly(2022, 4, 10))
+                    .WithTitle("Ms")
+                    .Build())
+            .Build();
 
         // Act
         GroupDetailsPageViewModel result = _mapper.Map(model);
@@ -343,12 +372,12 @@ public sealed class GroupDetailsPageViewModelMapperTests
     [InlineData(2026, 9, 3, null, null, null)]
     [InlineData(2026, 9, 3, 2026, 9, 4)]
     public void Map_MapsGovernor_WhenGovernorIsActive(
-    int startYear,
-    int startMonth,
-    int startDay,
-    int? endYear,
-    int? endMonth,
-    int? endDay)
+     int startYear,
+     int startMonth,
+     int startDay,
+     int? endYear,
+     int? endMonth,
+     int? endDay)
     {
         // Arrange
         DateOnly startDate = new(
@@ -364,18 +393,16 @@ public sealed class GroupDetailsPageViewModelMapperTests
                     endDay!.Value)
                 : null;
 
-        GroupReadModel model = GroupReadModelTestDoubles.Stub() with
-        {
-            Governors =
-            [
-                GovernorReadModelTestDoubles.CreateWith(
-                identifier: "T001",
-                fullName: "Test Trustee",
-                role: "Trustee",
-                startDate: startDate,
-                endDate: endDate)
-            ]
-        };
+        GroupReadModel model = GroupReadModelBuilder.Create()
+            .WithGovernor(
+                GovernorReadModelBuilder.Create()
+                    .WithIdentifier("T001")
+                    .WithFullName("Test Trustee")
+                    .WithRole("Trustee")
+                    .WithStartDate(startDate)
+                    .WithEndDate(endDate)
+                    .Build())
+            .Build();
 
         // Act
         GroupDetailsPageViewModel result = _mapper.Map(model);
@@ -385,21 +412,19 @@ public sealed class GroupDetailsPageViewModelMapperTests
     }
 
 
+
     [Fact]
     public void Map_MapsAcademiesTable()
     {
         // Arrange
-        GroupReadModel readModel = GroupReadModelTestDoubles.Stub() with
-        {
-            Establishments =
-            [
-                new EstablishmentReadModel()
+        GroupReadModel readModel = GroupReadModelBuilder.Create()
+            .WithEstablishment(
+                new EstablishmentReadModel
                 {
                     Name = "Test Academy",
                     Urn = "123456"
-                }
-            ]
-        };
+                })
+            .Build();
 
         // Act
         GroupDetailsPageViewModel result = _mapper.Map(readModel);
@@ -440,34 +465,31 @@ public sealed class GroupDetailsPageViewModelMapperTests
                 Assert.Null(cell.Href);
             });
     }
-
     [Fact]
     public void Map_MapsActiveTrusteesToTrusteesTable()
     {
         // Arrange
-        GroupReadModel model = GroupReadModelTestDoubles.Stub() with
-        {
-            Governors =
-            [
-                GovernorReadModelTestDoubles.CreateWith(
-                identifier: "T001",
-                fullName: "Test Trustee",
-                role: "Trustee",
-                startDate: new DateOnly(2020, 1, 1),
-                endDate: null,
-                title: "Mr",
-                appointedBy: "Appointed by academy members"),
-
-            GovernorReadModelTestDoubles.CreateWith(
-                identifier: "T002",
-                fullName: "Test Chair",
-                role: "Chair of Trustees",
-                startDate: new DateOnly(2020, 1, 1),
-                endDate: new DateOnly(2030, 1, 1),
-                title: "Mrs",
-                appointedBy: "Appointed by trustees")
-            ]
-        };
+        GroupReadModel model = GroupReadModelBuilder.Create()
+            .WithGovernor(
+                GovernorReadModelBuilder.Create()
+                    .WithIdentifier("T001")
+                    .WithFullName("Test Trustee")
+                    .WithRole("Trustee")
+                    .WithStartDate(new DateOnly(2020, 1, 1))
+                    .WithTitle("Mr")
+                    .WithAppointedBy("Appointed by academy members")
+                    .Build())
+            .WithGovernor(
+                GovernorReadModelBuilder.Create()
+                    .WithIdentifier("T002")
+                    .WithFullName("Test Chair")
+                    .WithRole("Chair of Trustees")
+                    .WithStartDate(new DateOnly(2020, 1, 1))
+                    .WithEndDate(new DateOnly(2030, 1, 1))
+                    .WithTitle("Mrs")
+                    .WithAppointedBy("Appointed by trustees")
+                    .Build())
+            .Build();
 
         // Act
         GroupDetailsPageViewModel result = _mapper.Map(model);
@@ -516,18 +538,15 @@ public sealed class GroupDetailsPageViewModelMapperTests
     public void Map_ClassifiesTrusteeRolesUsingOrdinalIgnoreCase(string role)
     {
         // Arrange
-        GroupReadModel model = GroupReadModelTestDoubles.Stub() with
-        {
-            Governors =
-            [
-                GovernorReadModelTestDoubles.CreateWith(
-                identifier: "T001",
-                fullName: "Test Trustee",
-                role: role,
-                startDate: new DateOnly(2020, 1, 1),
-                endDate: null)
-            ]
-        };
+        GroupReadModel model = GroupReadModelBuilder.Create()
+            .WithGovernor(
+                GovernorReadModelBuilder.Create()
+                    .WithIdentifier("T001")
+                    .WithFullName("Test Trustee")
+                    .WithRole(role)
+                    .WithStartDate(new DateOnly(2020, 1, 1))
+                    .Build())
+            .Build();
 
         // Act
         GroupDetailsPageViewModel result = _mapper.Map(model);
@@ -553,20 +572,17 @@ public sealed class GroupDetailsPageViewModelMapperTests
     public void Map_ClassifiesMemberRoleUsingOrdinalIgnoreCase(string role)
     {
         // Arrange
-        GroupReadModel model = GroupReadModelTestDoubles.Stub() with
-        {
-            Governors =
-            [
-                GovernorReadModelTestDoubles.CreateWith(
-                identifier: "M001",
-                fullName: "Test Member",
-                role: role,
-                startDate: new DateOnly(2020, 1, 1),
-                endDate: null,
-                title: "Mrs",
-                appointedBy: "Appointed by academy members")
-            ]
-        };
+        GroupReadModel model = GroupReadModelBuilder.Create()
+            .WithGovernor(
+                GovernorReadModelBuilder.Create()
+                    .WithIdentifier("M001")
+                    .WithFullName("Test Member")
+                    .WithRole(role)
+                    .WithStartDate(new DateOnly(2020, 1, 1))
+                    .WithTitle("Mrs")
+                    .WithAppointedBy("Appointed by academy members")
+                    .Build())
+            .Build();
 
         // Act
         GroupDetailsPageViewModel result = _mapper.Map(model);
@@ -596,19 +612,16 @@ public sealed class GroupDetailsPageViewModelMapperTests
     public void Map_MapsOtherRolesToOfficersTable()
     {
         // Arrange
-        GroupReadModel model = GroupReadModelTestDoubles.Stub() with
-        {
-            Governors =
-            [
-                GovernorReadModelTestDoubles.CreateWith(
-                identifier: "O001",
-                fullName: "Test Officer",
-                role: "Chief Financial Officer",
-                startDate: new DateOnly(2021, 6, 25),
-                endDate: null,
-                title: "Ms")
-            ]
-        };
+        GroupReadModel model = GroupReadModelBuilder.Create()
+            .WithGovernor(
+                GovernorReadModelBuilder.Create()
+                    .WithIdentifier("O001")
+                    .WithFullName("Test Officer")
+                    .WithRole("Chief Financial Officer")
+                    .WithStartDate(new DateOnly(2021, 6, 25))
+                    .WithTitle("Ms")
+                    .Build())
+            .Build();
 
         // Act
         GroupDetailsPageViewModel result = _mapper.Map(model);
@@ -629,18 +642,15 @@ public sealed class GroupDetailsPageViewModelMapperTests
     public void Map_MapsUnknownRoleToOfficersTable()
     {
         // Arrange
-        GroupReadModel model = GroupReadModelTestDoubles.Stub() with
-        {
-            Governors =
-            [
-                GovernorReadModelTestDoubles.CreateWith(
-                    identifier: "O001",
-                    fullName: "Test Governor",
-                    role: "Future GIAS Role",
-                    startDate: new DateOnly(2020, 1, 1),
-                    endDate: null)
-            ]
-        };
+        GroupReadModel model = GroupReadModelBuilder.Create()
+            .WithGovernor(
+                GovernorReadModelBuilder.Create()
+                    .WithIdentifier("O001")
+                    .WithFullName("Test Governor")
+                    .WithRole("Future GIAS Role")
+                    .WithStartDate(new DateOnly(2020, 1, 1))
+                    .Build())
+            .Build();
 
         // Act
         GroupDetailsPageViewModel result = _mapper.Map(model);
@@ -660,20 +670,18 @@ public sealed class GroupDetailsPageViewModelMapperTests
     public void Map_MapsTrusteeWhoLeftWithinLastTwelveMonthsToHistoricTrusteesTable()
     {
         // Arrange
-        GroupReadModel model = GroupReadModelTestDoubles.Stub() with
-        {
-            Governors =
-            [
-                GovernorReadModelTestDoubles.CreateWith(
-                    identifier: "T001",
-                    fullName: "Historic Trustee",
-                    role: "TRUSTEE",
-                startDate: new DateOnly(2020, 1, 1),
-                endDate: new DateOnly(2026, 8, 27),
-                title: "Mrs",
-                appointedBy: "Appointed by trustees")
-            ]
-        };
+        GroupReadModel model = GroupReadModelBuilder.Create()
+            .WithGovernor(
+                GovernorReadModelBuilder.Create()
+                    .WithIdentifier("T001")
+                    .WithFullName("Historic Trustee")
+                    .WithRole("TRUSTEE")
+                    .WithStartDate(new DateOnly(2020, 1, 1))
+                    .WithEndDate(new DateOnly(2026, 8, 27))
+                    .WithTitle("Mrs")
+                    .WithAppointedBy("Appointed by trustees")
+                    .Build())
+            .Build();
 
         // Act
         GroupDetailsPageViewModel result = _mapper.Map(model);
@@ -702,39 +710,6 @@ public sealed class GroupDetailsPageViewModelMapperTests
                 cell.Text));
 
         Assert.Empty(result.Governance.TrusteesTable!.Rows);
-    }
-
-
-    [Fact]
-    public void Map_CreatesEmptyTables_WhenCollectionsAreEmpty()
-    {
-        // Arrange
-        GroupReadModel readModel =
-            GroupReadModelBuilder.Create()
-                .Build();
-
-        // Act
-        GroupDetailsPageViewModel result = _mapper.Map(readModel);
-
-        // Assert
-        Assert.Equal("Academies (0)", result.Establishments.Tab);
-        Assert.Null(result.Establishments.Table);
-
-        Assert.Empty(
-            Assert.IsType<GovUkTable>(
-                result.Governance.TrusteesTable).Rows);
-
-        Assert.Empty(
-            Assert.IsType<GovUkTable>(
-                result.Governance.HistoricTrusteesTable).Rows);
-
-        Assert.Empty(
-            Assert.IsType<GovUkTable>(
-                result.Governance.MembersTable).Rows);
-
-        Assert.Empty(
-            Assert.IsType<GovUkTable>(
-                result.Governance.OfficersTable).Rows);
     }
 
     private static void AssertTrusteesTable(GovUkTable? table)

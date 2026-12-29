@@ -1,4 +1,5 @@
 ﻿using DfE.Core.Libraries.CleanArchitecture.Application;
+using DfE.Document.Abstractions;
 using DfE.Document.Anglesharp;
 using DfE.EducationProviderRegistry.Core.Query.Contracts.TestDoubles.GroupDetails;
 using DfE.EducationProviderRegistry.Core.Query.Groups.Application.UseCases.GetGroupByUid;
@@ -36,12 +37,14 @@ public sealed class GroupPageTests
         // Act
         using HttpResponseMessage httpResponseMessage =
             await client.GetAsync(
-                requestUri: GroupRoutes.Details(readModel.GroupUID),
+                requestUri: GroupRoutes.GroupByUid(readModel.GroupUID),
                 cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         using IHtmlDocument document = await httpResponseMessage.AssertSuccessfulHtmlResponseAsync();
-        GroupPage page = new(SearchContext.From(document));
+        GroupPage page = new(
+            new QueryHandler(
+                SearchContext.From(document)));
 
         Assert.Empty(page.Establishments());
         Assert.Equal("No centres are currently recorded for this group.", page.NoEstablishmentsMessage());
@@ -54,13 +57,12 @@ public sealed class GroupPageTests
         IReadOnlyList<EstablishmentReadModel> stubbedResponseModels =
             EstablishmentReadModelTestDoubles.Create(count: 3);
 
-
         GroupReadModel readModel =
             GroupReadModelBuilder.Create()
-            .WithEstablishment(stubbedResponseModels[0])
-            .WithEstablishment(stubbedResponseModels[1])
-            .WithEstablishment(stubbedResponseModels[2])
-            .Build();
+                .WithEstablishment(stubbedResponseModels[0])
+                .WithEstablishment(stubbedResponseModels[1])
+                .WithEstablishment(stubbedResponseModels[2])
+                .Build();
 
         UseCaseResponse<GroupReadModelResponse> stubResponse =
                 UseCaseResponse<GroupReadModelResponse>.Success(
@@ -78,12 +80,14 @@ public sealed class GroupPageTests
         // Act
         using HttpResponseMessage httpResponseMessage =
             await client.GetAsync(
-                requestUri: GroupRoutes.Details(readModel.GroupUID),
+                requestUri: GroupRoutes.GroupByUid(readModel.GroupUID),
                 cancellationToken: TestContext.Current.CancellationToken);
 
         // Assert
         using IHtmlDocument document = await httpResponseMessage.AssertSuccessfulHtmlResponseAsync();
-        GroupPage page = new(SearchContext.From(document));
+        GroupPage page = new(
+            new QueryHandler(
+                SearchContext.From(document)));
 
         IReadOnlyCollection<GroupEstablishment> displayedEstablishments = page.Establishments();
 
@@ -102,6 +106,7 @@ public sealed class GroupPageTests
             Assert.Equal(
                 expected: EstablishmentRoutes.Details(expected.Urn).ToString(),
                 actual: actual.Link.Url);
+
             Assert.False(actual.Link.OpensInNewWindow);
             Assert.Empty(actual.Link.SecurityAttributes);
         }

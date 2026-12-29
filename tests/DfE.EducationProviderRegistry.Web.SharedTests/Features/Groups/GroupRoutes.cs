@@ -2,5 +2,5 @@
 
 public static class GroupRoutes
 {
-    public static Uri Details(long uid) => new($"groups/{uid}", UriKind.Relative);
+    public static Uri GroupByUid(long uid) => new($"groups/{uid}", UriKind.Relative);
 }

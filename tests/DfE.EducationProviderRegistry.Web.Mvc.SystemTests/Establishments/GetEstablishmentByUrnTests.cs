@@ -93,12 +93,10 @@ public sealed class GetEstablishmentByUrnTests : WebApplicationFactoryBaseSystem
                 new QueryHandler(
                     SearchContext.From(document)));
 
-        IReadOnlyCollection<EstablishmentGovernor> governersDisplayed =
-            [.. page.Governance
-                .BoardOfGovernors()
-                .Concat(page.Governance.GovernorsLeftInLastYear())];
-
-        string[] governorIds = [.. governersDisplayed.Select(t => t.GovernorId)];
+        IReadOnlyCollection<EstablishmentGovernor> governersDisplayed = [
+            ..page.Governance.BoardOfGovernors(),
+            ..page.Governance.GovernorsLeftInLastYear()
+        ];
 
         Assert.Equal(
             expected: governors.Select(t => t.GovernorId).Order(),

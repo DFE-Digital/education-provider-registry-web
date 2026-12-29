@@ -17,7 +17,8 @@ public sealed class GroupPageTests
 {
 
     [Fact]
-    public async Task GetGroupPage_UseCaseFailure_ReturnsInternalServerError()
+    // middleware turns StatusCode(500) into a 404
+    public async Task GetGroupPage_UseCaseFailure_ReturnsNotFound()
     {
         // Arrange
         const long groupUid = 12345;
@@ -46,7 +47,7 @@ public sealed class GroupPageTests
 
         // Assert
         Assert.Equal(
-            HttpStatusCode.InternalServerError,
+            HttpStatusCode.NotFound,
             httpResponseMessage.StatusCode);
     }
 

@@ -129,7 +129,7 @@ public sealed class GetGroupByUidTests : WebApplicationFactoryBaseSystemTest
                 .WithGroupUid(group.GroupUid)
                 .Build()
         ];
-        
+
         GroupGovernorAggregate nonMatchingGroupGovernor =
             GroupGovernorAggregateBuilder.Create()
                 .WithGovernorId("GOV003")

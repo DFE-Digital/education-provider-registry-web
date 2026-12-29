@@ -2,22 +2,21 @@
 
 public static class HttpContextNavigationHelpers
 {
-    public static bool IsDirectNavigation(HttpContext context)
+    public static bool IsDirectNavigation(HttpContext context) =>
+        GetInternalReferrer(context) is null;
+
+    public static Uri? GetInternalReferrer(HttpContext context)
     {
-        // Note: the referrer header is not guaranteed to be sent by browsers
-        // This is a heuristic determining if request originated from our host
-        string? refererHeader = context.Request.Headers.Referer;
+        // Browser may omit the referrer. Compare hosts because the app may be behind a proxy.
+        string? referrerHeader = context.Request.Headers.Referer;
 
-        if (string.IsNullOrWhiteSpace(refererHeader))
+        if (Uri.TryCreate(referrerHeader, UriKind.Absolute, out Uri? referrerUri) &&
+            referrerUri.Scheme is "http" or "https" &&
+            referrerUri.Host.Equals(context.Request.Host.Host, StringComparison.OrdinalIgnoreCase))
         {
-            return true;
+            return referrerUri;
         }
 
-        if (!Uri.TryCreate(refererHeader, UriKind.Absolute, out Uri? refererUri))
-        {
-            return true;
-        }
-
-        return !refererUri.Host.Equals(context.Request.Host.Host, StringComparison.OrdinalIgnoreCase);
+        return null;
     }
 }

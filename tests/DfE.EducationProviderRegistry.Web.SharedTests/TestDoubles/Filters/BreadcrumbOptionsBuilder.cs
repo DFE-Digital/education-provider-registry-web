@@ -9,7 +9,7 @@ public sealed class BreadcrumbRouteRuleBuilder
     private string? _title;
     private string? _titleModelProperty;
     private BreadcrumbJourneyResetMode? _journeyResetMode;
-    private readonly List<BreadcrumbPrefixItem> _baseJourney = [];
+    private readonly List<BreadcrumbItem> _baseJourney = [];
 
     private BreadcrumbRouteRuleBuilder(string path)
     {
@@ -43,11 +43,7 @@ public sealed class BreadcrumbRouteRuleBuilder
 
     public BreadcrumbRouteRuleBuilder WithAddToBaseJourney(string title, string url)
     {
-        _baseJourney.Add(new BreadcrumbPrefixItem
-        {
-            Title = title,
-            Url = url
-        });
+        _baseJourney.Add(new BreadcrumbItem(title, url));
 
         return this;
     }

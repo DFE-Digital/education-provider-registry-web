@@ -18,8 +18,8 @@ public sealed class BaseJourneyStrategyTests
         {
             BaseJourney =
             [
-                new BreadcrumbPrefixItem() { Title = "Home", Url = "/" },
-                new BreadcrumbPrefixItem() { Title = "Search", Url = "/search" }
+                new BreadcrumbItem("Home", "/"),
+                new BreadcrumbItem("Search", "/search")
             ]
         };
 
@@ -89,11 +89,7 @@ public sealed class BaseJourneyStrategyTests
         {
             BaseJourney =
             [
-                new BreadcrumbPrefixItem()
-                {
-                    Title = "Home",
-                    Url = "/"
-                }
+                new BreadcrumbItem("Home", "/")
             ]
         };
 
@@ -114,14 +110,9 @@ public sealed class BaseJourneyStrategyTests
     public void Apply_ShouldCreateNewBreadcrumbInstancesForBaseJourneyItems()
     {
         // Arrange
-        BreadcrumbPrefixItem baseItem = new()
-        {
-            Title = "Home",
-            Url = "/"
-        };
+        BreadcrumbItem baseItem = new("Home", "/");
 
         BreadcrumbJourney journey = new();
-
         BreadcrumbRouteRule rule = new()
         {
             BaseJourney = [baseItem]

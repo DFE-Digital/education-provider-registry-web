@@ -8,5 +8,5 @@ public sealed class BreadcrumbRouteRule
     public string? Title { get; set; }
     public string? TitleModelProperty { get; set; }
     public BreadcrumbJourneyResetMode JourneyResetMode { get; set; }
-    public List<BreadcrumbPrefixItem> BaseJourney { get; set; } = [];
+    public List<BreadcrumbItem> BaseJourney { get; set; } = [];
 }

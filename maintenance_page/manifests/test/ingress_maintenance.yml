@@ -1,11 +1,11 @@
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
-  name: education-provider-registry-web-test.test.teacherservices.cloud
+  name: education-provider-registry-web-maintenance.teacherservices.cloud
 spec:
   ingressClassName: nginx
   rules:
-  - host: education-provider-registry-web-test.test.teacherservices.cloud
+  - host: education-provider-registry-web-maintenance.teacherservices.cloud
     http:
       paths:
       - pathType: ImplementationSpecific

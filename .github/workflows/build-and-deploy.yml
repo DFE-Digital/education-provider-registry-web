@@ -33,6 +33,7 @@ on:
 
 env:
   TERRAFORM_BASE: terraform/application
+  SERVICE_NAME: education-provider-registry-web
   HEALTHCHECK_CMD: 'health'
 
 jobs:
@@ -228,6 +229,8 @@ jobs:
         pr-number: ${{ github.event.pull_request.number }}
         sha: ${{ needs.build.outputs.docker-image-tag }}
         terraform-base: ${{ env.TERRAFORM_BASE }}
+        tfvars-file: terraform/application/config/review.tfvars.json
+        service-name: ${{ env.SERVICE_NAME }}
         healthcheck: ${{ env.HEALTHCHECK_CMD }}
         db-seed: false
         smoke-test: false
@@ -261,6 +264,8 @@ jobs:
         environment: ${{ matrix.environment }}
         sha: ${{ needs.build.outputs.docker-image-tag }}
         terraform-base: ${{ env.TERRAFORM_BASE }}
+        tfvars-file: terraform/application/config/${{ matrix.environment }}.tfvars.json
+        service-name: ${{ env.SERVICE_NAME }}
         healthcheck: ${{ env.HEALTHCHECK_CMD }}
         teams-webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
         service: ${{ vars.TEAMS_MSG_SERVICE_NAME }}
@@ -291,6 +296,8 @@ jobs:
         pr-number: ${{ inputs.pull-request-number }}
         sha: ${{ inputs.docker-image-tag }}
         terraform-base: ${{ env.TERRAFORM_BASE }}
+        tfvars-file: terraform/application/config/${{ inputs.environment }}.tfvars.json
+        service-name: ${{ env.SERVICE_NAME }}
         healthcheck: ${{ env.HEALTHCHECK_CMD }}
         teams-webhook-url: ${{ secrets.TEAMS_WEBHOOK_URL }}
         service: ${{ vars.TEAMS_MSG_SERVICE_NAME }}

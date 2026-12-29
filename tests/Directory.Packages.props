@@ -24,7 +24,7 @@
     <PackageVersion Include="Moq" Version="4.21.0" />
     <PackageVersion Include="Selenium.Support" Version="4.54.0" />
     <PackageVersion Include="Selenium.WebDriver" Version="4.54.0" />
-    <PackageVersion Include="Verify.XunitV3" Version="31.20.0" />
+    <PackageVersion Include="Verify.XunitV3" Version="33.9.0" />
     <PackageVersion Include="Xunit.DependencyInjection" Version="11.3.0" />
     <PackageVersion Include="Xunit.DependencyInjection.Logging" Version="11.0.0" />
     <PackageVersion Include="xunit.v3.assert" Version="3.2.2" />

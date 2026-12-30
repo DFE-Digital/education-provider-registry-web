@@ -18,20 +18,30 @@ on:
         options:
         - enable
         - disable
-
-permissions:
-  id-token: write
-  packages: write
+      temp_route:
+        description: "Create a temporary maintenance route for testing"
+        required: true
+        type: boolean
+        default: true
+      stop_service:
+        description: "Stop the service apps while maintenance mode is enabled"
+        required: true
+        type: boolean
+        default: false
 
 jobs:
   set-maintenance-mode:
     name: Set maintenance mode
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
+    permissions:
+      contents: read
+      id-token: write
+      packages: write
 
     steps:
     - name: Checkout
-      uses: actions/checkout@v4
+      uses: actions/checkout@v7
 
     - name: Enable or disable maintenance mode
       uses: DFE-Digital/github-actions/maintenance@master
@@ -43,3 +53,5 @@ jobs:
         mode: ${{ inputs.mode }}
         docker-repository: ghcr.io/dfe-digital/education-provider-registry-web-maintenance
         github-token: ${{ secrets.GITHUB_TOKEN }}
+        temp-route: ${{ inputs.mode == 'enable' && inputs.temp_route || false }}
+        stop-service: ${{ inputs.mode == 'enable' && inputs.stop_service || false }}
